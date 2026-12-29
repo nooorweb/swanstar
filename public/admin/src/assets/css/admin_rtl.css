@@ -1,0 +1,41 @@
+/* Arabic RTL layout for admin panel */
+html[dir="rtl"] body.admin-rtl .sidebar {
+  right: 0;
+  left: auto;
+}
+
+html[dir="rtl"] body.admin-rtl .main-panel {
+  margin-right: 260px;
+  margin-left: 0;
+}
+
+html[dir="rtl"] body.admin-rtl .navbar-menu-wrapper .navbar-nav.ms-auto {
+  margin-right: auto !important;
+  margin-left: 0 !important;
+}
+
+html[dir="rtl"] body.admin-rtl .sidebar .nav .menu-arrow {
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] body.admin-rtl .dropdown-menu-right {
+  right: auto;
+  left: 0;
+}
+
+html[dir="rtl"] body.admin-rtl .form-label,
+html[dir="rtl"] body.admin-rtl .card-title,
+html[dir="rtl"] body.admin-rtl th,
+html[dir="rtl"] body.admin-rtl td {
+  text-align: right;
+}
+
+html[dir="rtl"] body.admin-rtl .admin-lang-select {
+  direction: rtl;
+}
+
+@media (max-width: 991px) {
+  html[dir="rtl"] body.admin-rtl .main-panel {
+    margin-right: 0;
+  }
+}

@@ -1,0 +1,537 @@
+/**
+ * Full responsive admin layout — Star Admin theme compatible.
+ * Desktop: sidebar left 220px + main content.
+ * Mobile: full-width content + slide-in sidebar (left).
+ */
+
+:root {
+  --admin-sidebar-width: 220px;
+  --admin-navbar-height: 97px;
+  --admin-mobile-nav-height: 64px;
+}
+
+body.admin-portal-sukoon {
+  --admin-sidebar-width: 248px;
+}
+
+/* Sukoon: keep header pinned at top (dashboard.js must not drop navbar without #proBanner) */
+body.admin-portal-sukoon .navbar.default-layout {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  margin-top: 0 !important;
+  z-index: 1030 !important;
+}
+
+body.admin-portal-sukoon .navbar.default-layout.pt-5 {
+  padding-top: 0 !important;
+}
+
+@media (min-width: 992px) {
+  body.admin-portal-sukoon .page-body-wrapper {
+    padding-top: var(--admin-navbar-height) !important;
+  }
+
+  body.admin-portal-sukoon .page-body-wrapper.pt-0 {
+    padding-top: var(--admin-navbar-height) !important;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body.with-welcome-text {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+body.with-welcome-text .container-scroller,
+body.with-welcome-text .page-body-wrapper,
+body.with-welcome-text .main-panel,
+body.with-welcome-text .content-wrapper,
+body.with-welcome-text .home-tab {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+body.with-welcome-text .page-body-wrapper {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+.admin-brand-logo {
+  width: auto;
+  max-width: 130px;
+  height: auto;
+  max-height: 72px;
+  object-fit: contain;
+  object-position: left center;
+  display: block;
+}
+
+.admin-brand-logo-mini {
+  width: auto;
+  max-width: 44px;
+  height: auto;
+  max-height: 44px;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+@media (min-width: 992px) {
+  body.with-welcome-text .navbar.default-layout {
+    min-height: var(--admin-navbar-height);
+  }
+
+  body.with-welcome-text .navbar-brand-wrapper {
+    width: 220px !important;
+    height: var(--admin-navbar-height) !important;
+    padding: 12px 18px !important;
+    align-items: center !important;
+  }
+
+  body.with-welcome-text .navbar-brand-wrapper .admin-brand-link {
+    display: inline-block !important;
+    line-height: 0;
+  }
+
+  body.with-welcome-text .navbar-brand-wrapper .brand-logo {
+    display: inline-block !important;
+  }
+
+  body.with-welcome-text .navbar-brand-wrapper .brand-logo-mini {
+    display: none !important;
+  }
+}
+
+/* ——— Desktop ——— */
+@media (min-width: 992px) {
+  body.with-welcome-text .sidebar,
+  body.with-welcome-text #sidebar {
+    width: var(--admin-sidebar-width) !important;
+    min-width: var(--admin-sidebar-width) !important;
+    max-width: var(--admin-sidebar-width) !important;
+    flex: 0 0 var(--admin-sidebar-width) !important;
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    height: auto !important;
+    min-height: calc(100vh - var(--admin-navbar-height));
+  }
+
+  body.with-welcome-text .sidebar .nav {
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: calc(100vh - var(--admin-navbar-height) - 20px);
+  }
+
+  body.with-welcome-text .sidebar .nav .nav-item .nav-link .menu-title {
+    display: inline !important;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  body.with-welcome-text .main-panel {
+    flex: 1 1 auto !important;
+    width: calc(100% - var(--admin-sidebar-width)) !important;
+    max-width: calc(100% - var(--admin-sidebar-width)) !important;
+    margin-left: 0 !important;
+  }
+
+  body.with-welcome-text.sidebar-icon-only .sidebar,
+  body.with-welcome-text.sidebar-icon-only #sidebar {
+    width: 70px !important;
+    min-width: 70px !important;
+    max-width: 70px !important;
+    flex: 0 0 70px !important;
+  }
+
+  body.with-welcome-text.sidebar-icon-only .main-panel {
+    width: calc(100% - 70px) !important;
+    max-width: calc(100% - 70px) !important;
+  }
+
+  body.with-welcome-text.sidebar-hidden .sidebar,
+  body.with-welcome-text.sidebar-hidden #sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    flex: 0 0 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.with-welcome-text.sidebar-hidden .main-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+/* ——— Mobile / tablet ——— */
+@media (max-width: 991.98px) {
+  body.with-welcome-text .page-body-wrapper {
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    padding-top: var(--admin-mobile-nav-height) !important;
+  }
+
+  body.with-welcome-text .page-body-wrapper > .sidebar,
+  body.with-welcome-text .page-body-wrapper > #sidebar {
+    flex: 0 0 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.with-welcome-text.admin-sidebar-open .page-body-wrapper > .sidebar,
+  body.with-welcome-text.admin-sidebar-open .page-body-wrapper > #sidebar,
+  body.with-welcome-text.sidebar-open .page-body-wrapper > .sidebar,
+  body.with-welcome-text.sidebar-open .page-body-wrapper > #sidebar {
+    flex: none !important;
+    width: min(280px, 88vw) !important;
+    max-width: 280px !important;
+    min-width: 0 !important;
+  }
+
+  body.with-welcome-text .main-panel {
+    width: 100% !important;
+    max-width: 100vw !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  body.with-welcome-text .content-wrapper {
+    padding: 0.75rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body.with-welcome-text .content-wrapper > .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body.with-welcome-text .content-wrapper .col-sm-12,
+  body.with-welcome-text .content-wrapper .home-tab {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    max-width: 100% !important;
+  }
+
+  body.with-welcome-text .container-fluid {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+
+  body.with-welcome-text .navbar.default-layout {
+    min-height: var(--admin-mobile-nav-height);
+  }
+
+  body.with-welcome-text .navbar-brand-wrapper {
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 8px 10px !important;
+    height: auto !important;
+  }
+
+  .admin-brand-logo {
+    width: 56px !important;
+    height: 44px !important;
+  }
+
+  .admin-brand-logo-mini {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  body.with-welcome-text .navbar-menu-wrapper {
+    width: auto !important;
+    flex: 1;
+    min-width: 0;
+  }
+
+  body.with-welcome-text .navbar-toggler,
+  body.with-welcome-text .navbar-toggler-right {
+    z-index: 1060;
+    position: relative;
+    touch-action: manipulation;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Fixed off-canvas sidebar */
+  body.with-welcome-text .sidebar-offcanvas,
+  body.with-welcome-text #sidebar {
+    position: fixed !important;
+    top: var(--admin-mobile-nav-height) !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: 0 !important;
+    width: min(280px, 88vw) !important;
+    max-width: 280px !important;
+    min-width: 0 !important;
+    z-index: 1050 !important;
+    transform: translate3d(-105%, 0, 0) !important;
+    transition: transform 0.28s ease !important;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2);
+    overflow: hidden !important;
+    height: calc(100vh - var(--admin-mobile-nav-height)) !important;
+    max-height: calc(100vh - var(--admin-mobile-nav-height)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    visibility: visible !important;
+  }
+
+  /* Theme sets .sidebar .nav { overflow: hidden } — enable scroll on mobile */
+  body.with-welcome-text #sidebar .nav,
+  body.with-welcome-text .sidebar .nav {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 1.25rem !important;
+    max-height: none !important;
+  }
+
+  body.with-welcome-text.admin-sidebar-open,
+  body.with-welcome-text.sidebar-open {
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  body.with-welcome-text.admin-sidebar-open #sidebar,
+  body.with-welcome-text.admin-sidebar-open .sidebar-offcanvas,
+  body.with-welcome-text.sidebar-open #sidebar,
+  body.with-welcome-text.sidebar-open .sidebar-offcanvas {
+    touch-action: pan-y;
+  }
+
+  body.with-welcome-text.admin-sidebar-open .sidebar-offcanvas,
+  body.with-welcome-text.admin-sidebar-open #sidebar,
+  body.with-welcome-text.sidebar-open .sidebar-offcanvas,
+  body.with-welcome-text.sidebar-open #sidebar {
+    transform: translate3d(0, 0, 0) !important;
+    right: auto !important;
+    left: 0 !important;
+    width: min(280px, 88vw) !important;
+    max-width: 280px !important;
+  }
+
+  body.with-welcome-text .sidebar-offcanvas.active,
+  body.with-welcome-text #sidebar.active {
+    right: auto !important;
+    left: 0 !important;
+  }
+
+  body.with-welcome-text:not(.admin-sidebar-open):not(.sidebar-open) .sidebar-offcanvas,
+  body.with-welcome-text:not(.admin-sidebar-open):not(.sidebar-open) #sidebar {
+    transform: translate3d(-105%, 0, 0) !important;
+    right: auto !important;
+  }
+
+  body.with-welcome-text.sidebar-icon-only .main-panel,
+  body.with-welcome-text.sidebar-hidden .main-panel {
+    width: 100% !important;
+    max-width: 100vw !important;
+    margin-left: 0 !important;
+  }
+
+  body.with-welcome-text.sidebar-icon-only .sidebar .nav .nav-item .nav-link .menu-title,
+  body.with-welcome-text .sidebar .nav .nav-item .nav-link .menu-title {
+    display: inline !important;
+  }
+
+  body.with-welcome-text .table-responsive {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: block !important;
+  }
+
+  body.with-welcome-text .table {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  body.with-welcome-text .card {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .admin-dash-hero h2 {
+    font-size: 1.15rem !important;
+  }
+
+  .admin-stat-card .stat-value {
+    font-size: 1.35rem !important;
+  }
+
+  .chart-bar,
+  .chart-pie,
+  .chart-line {
+    height: 240px !important;
+    min-height: 200px;
+    max-width: 100%;
+  }
+
+  .chart-bar canvas,
+  .chart-pie canvas,
+  .chart-line canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  .footer {
+    padding: 0.65rem 0.75rem !important;
+    font-size: 0.75rem !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  body.with-welcome-text .content-wrapper .row > [class*="col-"] {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  body.with-welcome-text .d-flex.justify-content-between.align-items-center {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.75rem;
+  }
+
+  body.with-welcome-text .page-header-actions,
+  body.with-welcome-text .d-flex.gap-2.flex-wrap {
+    width: 100%;
+  }
+
+  body.with-welcome-text .page-header-actions .btn,
+  body.with-welcome-text .d-flex.gap-2.flex-wrap .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  body.with-welcome-text .content-wrapper {
+    padding: 0.5rem !important;
+  }
+
+  body.with-welcome-text .container-fluid {
+    padding-left: 0.35rem !important;
+    padding-right: 0.35rem !important;
+  }
+
+  .admin-dash-hero .card-body {
+    padding: 1rem !important;
+  }
+
+  .admin-stat-card .card-body {
+    padding: 0.85rem !important;
+  }
+
+  .admin-stat-card .stat-icon {
+    font-size: 1.5rem !important;
+  }
+
+  .navbar .welcome-text {
+    font-size: 0.85rem !important;
+  }
+
+  body.with-welcome-text .table {
+    font-size: 0.78rem;
+  }
+
+  body.with-welcome-text .table th,
+  body.with-welcome-text .table td {
+    padding: 0.45rem 0.35rem;
+    white-space: nowrap;
+  }
+}
+
+.admin-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  top: var(--admin-mobile-nav-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 1040;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+@media (max-width: 991.98px) {
+  body.with-welcome-text.admin-sidebar-open .admin-sidebar-backdrop,
+  body.with-welcome-text.sidebar-open .admin-sidebar-backdrop {
+    display: block;
+    opacity: 1;
+  }
+}
+
+@media (min-width: 992px) {
+  .admin-sidebar-backdrop {
+    display: none !important;
+  }
+}
+
+body.with-welcome-text .table {
+  font-size: 0.9rem;
+}
+
+@media (max-width: 991.98px) {
+  body.with-welcome-text .btn {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  body.with-welcome-text .modal-dialog {
+    margin: 0.5rem;
+    max-width: calc(100% - 1rem);
+  }
+
+  body.with-welcome-text .form-row > [class*="col-"],
+  body.with-welcome-text .row.g-3 > [class*="col-"] {
+    margin-bottom: 0.5rem;
+  }
+
+  body.with-welcome-text img,
+  body.with-welcome-text video,
+  body.with-welcome-text canvas {
+    max-width: 100%;
+    height: auto;
+  }
+
+  body.with-welcome-text .dataTables_wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  body.with-welcome-text .input-group {
+    flex-wrap: wrap;
+  }
+
+  body.with-welcome-text .d-flex.flex-row,
+  body.with-welcome-text .d-flex.flex-wrap {
+    flex-wrap: wrap !important;
+  }
+}

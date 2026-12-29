@@ -1,0 +1,419 @@
+/**
+ * Swan Star admin — professional theme (portal-sukoon only).
+ * Additive overrides; does not change business logic.
+ */
+.admin-portal-sukoon {
+  --sk-navy: #0f172a;
+  --sk-navy-mid: #1a2332;
+  --sk-navy-soft: #243044;
+  --sk-gold: #d4a853;
+  --sk-gold-light: #f0c96e;
+  --sk-gold-glow: rgba(212, 168, 83, 0.22);
+  --sk-surface: #f4f6fb;
+  --sk-card: #ffffff;
+  --sk-border: #e2e8f0;
+  --sk-text: #0f172a;
+  --sk-muted: #64748b;
+  --sk-sidebar-w: 248px;
+  --sk-radius: 12px;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.admin-portal-sukoon body,
+.admin-portal-sukoon.with-welcome-text {
+  background: var(--sk-surface) !important;
+  color: var(--sk-text);
+}
+
+/* ——— Navbar ——— */
+.admin-portal-sukoon {
+  --admin-navbar-height: 97px;
+}
+
+.admin-portal-sukoon .navbar.default-layout {
+  background: linear-gradient(90deg, var(--sk-navy) 0%, var(--sk-navy-mid) 55%, #1e2d45 100%) !important;
+  border-bottom: 1px solid rgba(212, 168, 83, 0.15) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.18) !important;
+  min-height: var(--admin-navbar-height) !important;
+  height: var(--admin-navbar-height) !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+}
+
+.admin-portal-sukoon .navbar-brand-wrapper {
+  background: rgba(0, 0, 0, 0.15) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  width: var(--sk-sidebar-w) !important;
+  min-width: var(--sk-sidebar-w) !important;
+  max-width: var(--sk-sidebar-w) !important;
+  flex: 0 0 var(--sk-sidebar-w) !important;
+  height: var(--admin-navbar-height) !important;
+  min-height: var(--admin-navbar-height) !important;
+  padding: 12px 14px !important;
+}
+
+.admin-portal-sukoon .navbar-menu-wrapper {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: var(--admin-navbar-height) !important;
+  min-height: var(--admin-navbar-height) !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 1.5rem 0 1.25rem !important;
+  background: transparent !important;
+}
+
+.admin-portal-sukoon .navbar .welcome-text {
+  font-size: 1.05rem !important;
+  font-weight: 500 !important;
+  color: #e2e8f0 !important;
+  margin: 0 !important;
+}
+
+.admin-portal-sukoon .navbar .welcome-text .text-black {
+  color: var(--sk-gold-light) !important;
+}
+
+.admin-portal-sukoon .navbar .welcome-sub-text {
+  color: #94a3b8 !important;
+  font-size: 0.8rem !important;
+  font-weight: 400;
+  margin-top: 2px;
+}
+
+.admin-portal-sukoon .navbar-toggler .icon-menu,
+.admin-portal-sukoon .navbar-toggler .mdi-menu {
+  color: var(--sk-gold-light) !important;
+}
+
+.admin-portal-sukoon .navbar-toggler {
+  border: 1px solid rgba(212, 168, 83, 0.35);
+  border-radius: 8px;
+  padding: 6px 10px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-portal-sukoon .navbar-toggler:hover {
+  background: rgba(212, 168, 83, 0.12);
+  border-color: var(--sk-gold);
+}
+
+.admin-portal-sukoon .user-dropdown .nav-link img {
+  border: 2px solid rgba(212, 168, 83, 0.5);
+}
+
+/* ——— Sidebar ——— */
+.admin-portal-sukoon .sidebar,
+.admin-portal-sukoon #sidebar {
+  background: linear-gradient(180deg, var(--sk-navy) 0%, var(--sk-navy-mid) 100%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.12);
+}
+
+.admin-portal-sukoon .sidebar .nav {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0 1rem !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 168, 83, 0.45) transparent;
+}
+
+.admin-portal-sukoon .sidebar .nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.admin-portal-sukoon .sidebar .nav::-webkit-scrollbar-thumb {
+  background: rgba(212, 168, 83, 0.4);
+  border-radius: 4px;
+}
+
+.admin-portal-sukoon .sidebar .nav .nav-item.nav-category {
+  color: var(--sk-gold) !important;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 1.1rem 1.25rem 0.45rem !important;
+  margin-top: 0.25rem;
+  opacity: 0.95;
+}
+
+.admin-portal-sukoon .sidebar .nav .nav-item .nav-link {
+  color: #cbd5e1 !important;
+  border-radius: 10px;
+  margin: 2px 10px;
+  padding: 0.65rem 0.85rem !important;
+  font-size: 0.875rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+.admin-portal-sukoon .sidebar .nav .nav-item .nav-link .menu-icon,
+.admin-portal-sukoon .sidebar .nav .nav-item .nav-link i.menu-icon {
+  color: #94a3b8 !important;
+  font-size: 1.15rem;
+  min-width: 1.35rem;
+  margin-right: 0 !important;
+}
+
+.admin-portal-sukoon .sidebar .nav .nav-item .nav-link:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #f8fafc !important;
+}
+
+.admin-portal-sukoon .sidebar .nav .nav-item .nav-link:hover .menu-icon {
+  color: var(--sk-gold-light) !important;
+}
+
+.admin-portal-sukoon .sidebar .nav .nav-item.active > .nav-link,
+.admin-portal-sukoon .sidebar .nav .nav-item .nav-link.active {
+  background: var(--sk-gold-glow) !important;
+  color: var(--sk-gold-light) !important;
+  border-left: 3px solid var(--sk-gold);
+  padding-left: calc(0.85rem - 3px) !important;
+}
+
+.admin-portal-sukoon .sidebar .nav .nav-item.active > .nav-link .menu-icon,
+.admin-portal-sukoon .sidebar .nav .nav-item .nav-link.active .menu-icon {
+  color: var(--sk-gold-light) !important;
+}
+
+/* Never hide menu labels on Sukoon (fixes intermittent "missing" items) */
+.admin-portal-sukoon.sidebar-icon-only .sidebar .nav .nav-item .nav-link .menu-title,
+.admin-portal-sukoon.sidebar-hidden .sidebar .nav .nav-item .nav-link .menu-title,
+.admin-portal-sukoon .sidebar .nav .nav-item .nav-link .menu-title {
+  display: inline !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  white-space: normal !important;
+  word-break: break-word;
+}
+
+.admin-portal-sukoon.sidebar-icon-only .sidebar,
+.admin-portal-sukoon.sidebar-hidden .sidebar,
+.admin-portal-sukoon.sidebar-icon-only #sidebar,
+.admin-portal-sukoon.sidebar-hidden #sidebar {
+  width: var(--sk-sidebar-w) !important;
+  min-width: var(--sk-sidebar-w) !important;
+  max-width: var(--sk-sidebar-w) !important;
+  flex: 0 0 var(--sk-sidebar-w) !important;
+  overflow: visible !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.admin-portal-sukoon.sidebar-sukoon-compact {
+  --sk-sidebar-w: 220px;
+}
+
+.admin-portal-sukoon.sidebar-sukoon-compact .sidebar .nav .nav-item .nav-link {
+  padding: 0.5rem 0.7rem !important;
+  font-size: 0.82rem;
+}
+
+/* Sign out button in sidebar */
+.admin-portal-sukoon .sidebar .nav .nav-item .nav-link[style*="dc3545"] {
+  background: linear-gradient(135deg, #dc3545, #c82333) !important;
+  border: none !important;
+  margin: 1rem 10px 0.5rem !important;
+  box-shadow: 0 4px 14px rgba(220, 53, 69, 0.35);
+}
+
+/* ——— Main content ——— */
+.admin-portal-sukoon .content-wrapper {
+  background: var(--sk-surface);
+  padding: 1.25rem 1.5rem 1.5rem !important;
+}
+
+.admin-portal-sukoon .content-wrapper .card,
+.admin-portal-sukoon .container-fluid .card {
+  border: 1px solid var(--sk-border) !important;
+  border-radius: var(--sk-radius) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+  background: var(--sk-card);
+}
+
+.admin-portal-sukoon .content-wrapper .card .card-header {
+  background: #fafbfc;
+  border-bottom: 1px solid var(--sk-border);
+  font-weight: 600;
+  color: var(--sk-text);
+  padding: 0.9rem 1.15rem;
+}
+
+.admin-portal-sukoon .admin-dash-hero {
+  background: linear-gradient(135deg, var(--sk-navy) 0%, #1e2d45 50%, #2a3f5f 100%) !important;
+  border: 1px solid rgba(212, 168, 83, 0.2) !important;
+}
+
+.admin-portal-sukoon .admin-dash-hero::after {
+  background: rgba(212, 168, 83, 0.15);
+}
+
+.admin-portal-sukoon .admin-stat-card {
+  border-radius: var(--sk-radius) !important;
+}
+
+.admin-portal-sukoon .admin-stat-card.stat-primary { border-left-color: var(--sk-gold) !important; }
+.admin-portal-sukoon .admin-stat-card.stat-primary .stat-icon {
+  background: var(--sk-gold-glow);
+  color: var(--sk-gold);
+}
+
+/* Tables & forms */
+.admin-portal-sukoon .table thead th {
+  background: #f1f5f9;
+  color: var(--sk-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--sk-border);
+}
+
+.admin-portal-sukoon .btn-primary {
+  background: linear-gradient(135deg, var(--sk-navy-mid), var(--sk-navy-soft)) !important;
+  border-color: var(--sk-navy-mid) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+  color: #ffffff !important;
+}
+
+.admin-portal-sukoon .btn-primary:hover {
+  background: linear-gradient(135deg, var(--sk-navy-soft), #2d3f5c) !important;
+}
+
+.admin-portal-sukoon .btn-warning,
+.admin-portal-sukoon .btn.btn-warning {
+  background: linear-gradient(135deg, var(--sk-gold), #c49a3d) !important;
+  border-color: #c49a3d !important;
+  color: var(--sk-navy) !important;
+  font-weight: 600;
+}
+
+.admin-portal-sukoon .form-control:focus,
+.admin-portal-sukoon .form-select:focus {
+  border-color: var(--sk-gold);
+  box-shadow: 0 0 0 3px var(--sk-gold-glow);
+}
+
+/* Footer */
+.admin-portal-sukoon .footer {
+  background: var(--sk-card);
+  border-top: 1px solid var(--sk-border);
+  padding: 0.85rem 1.5rem;
+  color: var(--sk-muted);
+  font-size: 0.82rem;
+}
+
+.admin-portal-sukoon .footer .sk-footer-brand {
+  color: var(--sk-navy);
+  font-weight: 600;
+}
+
+.admin-portal-sukoon .footer .sk-footer-gold {
+  color: var(--sk-gold);
+}
+
+/* Desktop sidebar width */
+.admin-portal-sukoon .admin-lang-switcher {
+  margin-right: 0.75rem !important;
+}
+
+.admin-portal-sukoon .admin-lang-switcher .admin-lang-select {
+  min-width: 118px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(212, 168, 83, 0.4);
+  color: #f1f5f9;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.35rem 1.75rem 0.35rem 0.65rem;
+  cursor: pointer;
+}
+
+.admin-portal-sukoon .admin-lang-switcher .admin-lang-select:focus {
+  border-color: var(--sk-gold);
+  box-shadow: 0 0 0 3px var(--sk-gold-glow);
+  outline: none;
+}
+
+.admin-portal-sukoon .admin-lang-switcher .admin-lang-select option {
+  color: #0f172a;
+  background: #fff;
+}
+
+@media (min-width: 992px) {
+  .admin-portal-sukoon .navbar-brand-wrapper > .d-lg-none {
+    display: none !important;
+  }
+
+  .admin-portal-sukoon .navbar-brand-wrapper {
+    justify-content: center !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .admin-portal-sukoon .admin-lang-switcher .admin-lang-select {
+    min-width: 100px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .admin-portal-sukoon.with-welcome-text .sidebar,
+  .admin-portal-sukoon.with-welcome-text #sidebar {
+    width: var(--sk-sidebar-w) !important;
+    min-width: var(--sk-sidebar-w) !important;
+    max-width: var(--sk-sidebar-w) !important;
+    flex: 0 0 var(--sk-sidebar-w) !important;
+  }
+
+  .admin-portal-sukoon.with-welcome-text .main-panel {
+    width: calc(100% - var(--sk-sidebar-w)) !important;
+    max-width: calc(100% - var(--sk-sidebar-w)) !important;
+  }
+
+  .admin-portal-sukoon.with-welcome-text .sidebar .nav {
+    max-height: calc(100vh - var(--admin-navbar-height) - 12px) !important;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .admin-portal-sukoon .navbar.default-layout {
+    height: auto !important;
+    min-height: var(--admin-mobile-nav-height, 64px) !important;
+  }
+
+  .admin-portal-sukoon .navbar-brand-wrapper {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .admin-portal-sukoon .navbar-menu-wrapper {
+    height: auto !important;
+    min-height: 0 !important;
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+
+  .admin-portal-sukoon .content-wrapper {
+    padding: 0.75rem !important;
+  }
+
+  .admin-portal-sukoon .navbar .welcome-text {
+    font-size: 0.9rem !important;
+  }
+}

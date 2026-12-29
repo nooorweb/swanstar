@@ -1,0 +1,262 @@
+/**
+ * Swan Star — login page theme + responsive (portal: sukoon only).
+ */
+.login-portal-sukoon {
+  --primary: #d4a853;
+  --primary-hover: #c49a3d;
+  --bg-dark: #0f172a;
+  --card-bg: rgba(15, 23, 42, 0.72);
+  --card-border: rgba(212, 168, 83, 0.22);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --card-width: min(420px, 100%);
+  --particle-color: rgba(212, 168, 83, 0.75);
+  --particle-line-color: rgba(212, 168, 83, 0.12);
+  --sk-gold-light: #f0c96e;
+}
+
+.login-portal-sukoon .overlay {
+  background: linear-gradient(
+    145deg,
+    rgba(15, 23, 42, 0.88) 0%,
+    rgba(26, 35, 50, 0.65) 45%,
+    rgba(15, 23, 42, 0.82) 100%
+  );
+}
+
+.login-portal-sukoon .card::before {
+  background: linear-gradient(
+    135deg,
+    rgba(212, 168, 83, 0.55),
+    rgba(240, 201, 110, 0.35),
+    rgba(26, 35, 50, 0.5),
+    rgba(212, 168, 83, 0.45)
+  );
+}
+
+.login-portal-sukoon .card h2,
+.login-portal-sukoon #loginTitle {
+  background: linear-gradient(135deg, #fff 0%, var(--sk-gold-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.login-portal-sukoon .login-welcome-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--sk-gold-light);
+  text-align: center;
+  margin: 0 0 0.35rem;
+  line-height: 1.35;
+}
+
+.login-portal-sukoon .login-logo-wrap img {
+  filter: drop-shadow(0 4px 12px rgba(212, 168, 83, 0.25));
+}
+
+.login-portal-sukoon input:focus {
+  border-color: var(--primary);
+  box-shadow:
+    0 0 0 4px rgba(212, 168, 83, 0.15),
+    inset 0 0 20px rgba(212, 168, 83, 0.05);
+}
+
+.login-portal-sukoon input[type="checkbox"]:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.login-portal-sukoon .btn {
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+  color: #0f172a;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.login-portal-sukoon .btn:hover {
+  box-shadow:
+    0 10px 25px -5px rgba(212, 168, 83, 0.45),
+    0 0 0 1px rgba(212, 168, 83, 0.25);
+}
+
+.login-portal-sukoon .loading-spinner {
+  border-top-color: var(--primary);
+  border-right-color: var(--primary);
+}
+
+.login-portal-sukoon .floating-particle {
+  background: var(--particle-color);
+}
+
+.login-portal-sukoon .login-lang-switch {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(212, 168, 83, 0.35);
+  color: #e2e8f0;
+  border-radius: 10px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.85rem;
+  backdrop-filter: blur(8px);
+}
+
+.login-portal-sukoon .login-lang-switch option {
+  color: #0f172a;
+}
+
+.login-portal-sukoon .login-footer-note {
+  text-align: center;
+  margin-top: 1.25rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+/* ——— Responsive (all portals benefit from base rules in login page) ——— */
+html.login-page-root,
+html.login-page-root body {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+html.login-page-root body {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.login-page-root .wrap {
+  min-height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.login-page-root .login-lang-bar {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 20;
+}
+
+.login-page-root .card {
+  width: var(--card-width);
+  max-width: 100%;
+}
+
+.login-page-root .login-logo-wrap {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.login-page-root .login-logo-wrap img {
+  max-width: min(200px, 72vw);
+  max-height: 168px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.login-page-root .login-welcome-title {
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  line-height: 1.4;
+  padding: 0 0.25rem;
+}
+
+@media (max-width: 575.98px) {
+  .login-page-root .card {
+    padding: 28px 20px;
+    border-radius: 18px;
+  }
+
+  .login-page-root .card::before {
+    border-radius: 19px;
+  }
+
+  .login-page-root .card::after {
+    border-radius: 17px;
+  }
+
+  .login-page-root .card h2,
+  .login-page-root #loginTitle {
+    font-size: 1.35rem;
+  }
+
+  .login-page-root .subtitle {
+    font-size: 0.82rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .login-page-root .form-group {
+    margin-bottom: 1.1rem;
+  }
+
+  .login-page-root input[type="text"],
+  .login-page-root input[type="password"] {
+    padding: 13px 14px 13px 42px;
+    font-size: 16px; /* prevents iOS zoom */
+  }
+
+  .login-page-root .btn {
+    padding: 14px;
+    font-size: 0.95rem;
+  }
+
+  .login-page-root .row {
+    margin-bottom: 1.25rem;
+  }
+
+  .login-page-root .login-lang-bar {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+  }
+
+  .login-page-root .login-lang-switch {
+    max-width: 130px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .login-page-root .wrap {
+    padding: 12px;
+    align-items: flex-start;
+    padding-top: 52px;
+  }
+
+  .login-page-root .card {
+    padding: 22px 16px;
+  }
+
+  .login-page-root .login-logo-wrap img {
+    max-width: 140px;
+    max-height: 60px;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 991.98px) {
+  .login-page-root .wrap {
+    align-items: flex-start;
+    padding-top: 48px;
+  }
+
+  .login-page-root .card {
+    margin-bottom: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page-root .card::before {
+    animation: none;
+  }
+
+  .login-page-root .floating-particle {
+    animation: none;
+    opacity: 0.3;
+  }
+}
