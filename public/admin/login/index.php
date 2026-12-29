@@ -10,7 +10,9 @@ $login_portal = admin_detect_portal();
 $is_sukoon_login = in_array($login_portal, ['swanstar', 'sukoon'], true);
 $login_app_name = admin_resolve_app_name();
 $login_logo_file = admin_resolve_logo_file();
-$login_logo_url = '../src/assets/images/' . rawurlencode($login_logo_file);
+$login_logo_path = __DIR__ . '/../src/assets/images/' . $login_logo_file;
+$login_logo_ver = is_file($login_logo_path) ? (string) filemtime($login_logo_path) : '1';
+$login_logo_url = '../src/assets/images/' . rawurlencode($login_logo_file) . '?v=' . $login_logo_ver;
 $login_body_class = 'login-page-root' . ($is_sukoon_login ? ' login-portal-sukoon' : '');
 $login_page_title = $is_sukoon_login
     ? ($login_app_name . ' — Admin Login')

@@ -3,7 +3,7 @@ $host = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?
 
 // api.*.online/#/privacy must serve the legal SPA, not the marketing dashboard.
 if (
-    $host === 'swanstarvoice.online'
+    $host === 'api.swanstarvoice.online'
 ) {
     $file = __DIR__ . '/api-h5/index.html';
     if (is_file($file)) {
@@ -28,3 +28,4 @@ if ($uri === '/api/game-win/top-winners') {
 }
 
 header('Location: /dashboard/');
+exit;

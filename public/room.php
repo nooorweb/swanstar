@@ -180,7 +180,7 @@ header('Content-Type: text/html; charset=utf-8');
 </head>
 <body>
   <div class="card">
-    <img class="avatar" src="<?php echo htmlspecialchars($roomImage, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($roomName, ENT_QUOTES, 'UTF-8'); ?>" onerror="this.src='https://lovestarvoice.online/uploads/logos/logo.png'" />
+    <img class="avatar" src="<?php echo htmlspecialchars($roomImage, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($roomName, ENT_QUOTES, 'UTF-8'); ?>" onerror="this.src='https://swanstarvoice.online/uploads/logos/logo.png'" />
     <h1><?php echo htmlspecialchars($roomName, ENT_QUOTES, 'UTF-8'); ?></h1>
     <p class="desc"><?php echo htmlspecialchars($roomDesc, ENT_QUOTES, 'UTF-8'); ?></p>
     <a href="<?php echo htmlspecialchars($intent, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-primary" id="openAppBtn">Open in App</a>
