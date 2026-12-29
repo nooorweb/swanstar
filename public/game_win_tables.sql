@@ -1,0 +1,41 @@
+CREATE TABLE IF NOT EXISTS `game_win_announcements` (
+    `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT NOT NULL,
+    `user_name` VARCHAR(255) NULL,
+    `profile_url` TEXT NULL,
+    `country` VARCHAR(64) NOT NULL,
+    `country_code` VARCHAR(16) NOT NULL,
+    `game_id` VARCHAR(64) NOT NULL,
+    `game_name` VARCHAR(255) NULL,
+    `game_image` TEXT NULL,
+    `win_coins` BIGINT NOT NULL,
+    `round_id` VARCHAR(128) NULL,
+    `order_id` VARCHAR(128) NULL,
+    `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY `uniq_order_id` (`order_id`),
+    INDEX `idx_country_code_coins` (`country_code`, `win_coins`),
+    INDEX `idx_user_id` (`user_id`),
+    INDEX `idx_created_at` (`created_at`),
+    INDEX `idx_game_id` (`game_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `game_country_top_winners` (
+    `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
+    `country_code` VARCHAR(16) NOT NULL,
+    `period` VARCHAR(16) NOT NULL DEFAULT 'all',
+    `rank_no` TINYINT NOT NULL,
+    `user_id` INT NOT NULL,
+    `user_name` VARCHAR(255) NULL,
+    `profile_url` TEXT NULL,
+    `country` VARCHAR(64) NULL,
+    `game_id` VARCHAR(64) NULL,
+    `game_name` VARCHAR(255) NULL,
+    `game_image` TEXT NULL,
+    `win_coins` BIGINT NOT NULL,
+    `round_id` VARCHAR(128) NULL,
+    `order_id` VARCHAR(128) NULL,
+    `win_created_at` DATETIME NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY `uniq_country_period_rank` (`country_code`, `period`, `rank_no`),
+    INDEX `idx_country_period` (`country_code`, `period`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,0 +1,5 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Hourly catch-up: each room is settled once after Monday 00:00 in its owner's timezone.
+0 * * * * root /usr/bin/flock -n /var/lock/swanstar-weekly-rewards.lock /usr/bin/php /var/www/swanstar/public/cron_weekly_system.php >> /var/log/swanstar-weekly-room-rewards.log 2>&1

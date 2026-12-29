@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Swan Star - Voice Chat App</title>
+    <meta name="description" content="Download Swan Star for Android. Join the premium voice chat platform with virtual gifts, coins, and amazing social audio experiences.">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    
+    <style>
+        :root {
+            --midnight-blue: #160e05;
+            --warm-gold: #d49a37;
+            --soft-silver: #E8E8E8;
+            --pure-white: #FFFFFF;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--midnight-blue);
+            color: var(--pure-white);
+            overflow-x: hidden;
+        }
+        
+        .font-display { font-family: 'Playfair Display', serif; }
+        .font-mono { font-family: 'Space Mono', monospace; }
+        
+        .nav-blur {
+            background: rgba(22, 14, 5, 0.9);
+            backdrop-filter: blur(20px);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, var(--warm-gold) 0%, #f4d03f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+        
+        .reveal-element.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .download-btn {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.3);
+        }
+        
+        .download-counter {
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .feature-icon {
+            background: linear-gradient(135deg, var(--warm-gold), #f4d03f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform-origin: 50% 50%;
+        }
+        
+        .screenshot-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .screenshot-container img {
+            transition: transform 0.3s ease;
+        }
+        
+        .screenshot-container:hover img {
+            transform: scale(1.05);
+        }
+        
+        .step-number {
+            background: linear-gradient(135deg, var(--warm-gold), #f4d03f);
+            color: var(--midnight-blue);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 nav-blur border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <img src="assets/logo.jpeg?v=20261229" alt="Swan Star Logo" class="w-8 h-8 rounded-full object-cover">
+                    <span class="font-display text-xl font-bold text-gradient">Swan Star</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-white hover:text-yellow-400 transition-colors">Home</a>
+                    <a href="about.html" class="text-white hover:text-yellow-400 transition-colors">About</a>
+                    <a href="features.html" class="text-white hover:text-yellow-400 transition-colors">Features</a>
+                    <a href="download.html" class="text-yellow-400 font-semibold">Download</a>
+                    <a href="contact.html" class="text-white hover:text-yellow-400 transition-colors">Contact</a>
+                    <a href="admin.html" class="text-white hover:text-yellow-400 transition-colors">Admin</a>
+                    <a href="../delete_user_account.php" class="text-white hover:text-yellow-400 transition-colors">Delete Account</a>
+                    <a href="terms.html" class="text-white hover:text-yellow-400 transition-colors">Terms</a>
+                    <a href="privacy-policy.html" class="text-white hover:text-yellow-400 transition-colors">Privacy</a>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-white hover:text-yellow-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 pb-16 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h1 class="font-display text-5xl lg:text-6xl font-bold mb-6">
+                    Download <span class="text-gradient">Swan Star</span>
+                </h1>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+                    Join thousands of users already enjoying premium voice chat experiences. Download the app now and start connecting with amazing people around the world.
+                </p>
+            </div>
+            
+            <!-- Download Stats -->
+            <div class="grid md:grid-cols-3 gap-8 mb-16 reveal-element">
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-gradient download-counter" data-target="50000">0</div>
+                    <div class="text-gray-400">Total Downloads</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-gradient download-counter" data-target="4.8">0</div>
+                    <div class="text-gray-400">Average Rating</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-gradient download-counter" data-target="99">0</div>
+                    <div class="text-gray-400">% Satisfaction</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Buttons -->
+    <section class="py-16 relative">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-card p-12 rounded-3xl text-center reveal-element">
+                <h2 class="font-display text-4xl font-bold mb-8">
+                    Get the <span class="text-gradient">App</span>
+                </h2>
+                <p class="text-xl text-gray-300 mb-12 max-w-2xl mx-auto">
+                    Available now on Android. iOS version coming soon! Experience the best voice chat platform designed for meaningful connections.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                    <!-- Android Download -->
+                    <a href="#" id="android-download" class="download-btn bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-4 rounded-2xl font-semibold text-lg hover:from-green-400 hover:to-green-500 transition-all">
+                        <div class="flex items-center space-x-3">
+                            <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993.0001.5511-.4482.9997-.9993.9997m-5.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m-5.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997M6.05 0l-.9495 2.6235-1.4647 4.0865-1.057 2.9695c-.1309.3666.0795.7613.4465.8922.089.032.1806.048.2727.048.2845 0 .5536-.1651.6745-.4431L6.05 0m14.9245 15.6837c0 2.5655-1.752 4.7193-4.1155 5.4293-.3516.102-.7109.1554-1.0734.1554-.9927 0-1.893-.381-2.5694-1.0044-.6764-.6234-1.0544-1.4654-1.0544-2.3488 0-.8834.378-1.7254 1.0544-2.3488.6764-.6234 1.5767-1.0044 2.5694-1.0044.3625 0 .7218.0534 1.0734.1554 2.3635.71 4.1155 2.8638 4.1155 5.4293M4.8388 15.6837c0 2.5655-1.752 4.7193-4.1155 5.4293-.3516.102-.7109.1554-1.0734.1554C-.9927 21.2684-1.893 20.8874-2.5694 20.264c-.6764-.6234-1.0544-1.4654-1.0544-2.3488 0-.8834.378-1.7254 1.0544-2.3488.6764-.6234 1.5767-1.0044 2.5694-1.0044.3625 0 .7218.0534 1.0734.1554 2.3635.71 4.1155 2.8638 4.1155 5.4293M21.25 7.4616c0 .8834-.378 1.7254-1.0544 2.3488-.6764.6234-1.5767 1.0044-2.5694 1.0044-.3625 0-.7218-.0534-1.0734-.1554-2.3635-.71-4.1155-2.8638-4.1155-5.4293s1.752-4.7193 4.1155-5.4293c.3516-.102.7109-.1554 1.0734-.1554.9927 0 1.893.381 2.5694 1.0044.6764.6234 1.0544 1.4654 1.0544 2.3488M6.05 0l-.9495 2.6235-1.4647 4.0865-1.057 2.9695c-.1309.3666.0795.7613.4465.8922.089.032.1806.048.2727.048.2845 0 .5536-.1651.6745-.4431L6.05 0"/>
+                            </svg>
+                            <div class="text-left">
+                                <div class="text-sm">GET IT ON</div>
+                                <div class="text-xl font-bold">Google Play</div>
+                            </div>
+                        </div>
+                    </a>
+                    
+                    <!-- iOS Coming Soon -->
+                    <div class="download-btn bg-gray-600 text-gray-400 px-8 py-4 rounded-2xl font-semibold text-lg cursor-not-allowed opacity-75">
+                        <div class="flex items-center space-x-3">
+                            <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+                            </svg>
+                            <div class="text-left">
+                                <div class="text-sm">COMING SOON</div>
+                                <div class="text-xl font-bold">App Store</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Download Progress -->
+                <div class="mt-12">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-400">Download Progress</span>
+                        <span class="text-sm font-semibold" id="download-percentage">0%</span>
+                    </div>
+                    <div class="w-full bg-white/10 rounded-full h-3">
+                        <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 h-3 rounded-full transition-all duration-1000" style="width: 0%" id="download-progress"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Screenshots -->
+    <section class="py-16 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="font-display text-4xl lg:text-5xl font-bold mb-6">
+                    App <span class="text-gradient">Screenshots</span>
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Explore the beautiful and intuitive interface of Swan Star
+                </p>
+            </div>
+            
+            <div class="splide" id="screenshots-slider">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="screenshot-container max-w-sm mx-auto">
+                                <img src="https://kimi-web-img.moonshot.cn/img/cdn.dribbble.com/fd04aa28441353660987f17476914bc0ed451357.png" alt="Voice Room Interface" class="w-full">
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="screenshot-container max-w-sm mx-auto">
+                                <img src="https://kimi-web-img.moonshot.cn/img/cdn.dribbble.com/d78a20a90a6a9d5a0117abc3c4b37239ff8a43fe.png" alt="Gift System" class="w-full">
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="screenshot-container max-w-sm mx-auto">
+                                <img src="https://kimi-web-img.moonshot.cn/img/s3-alpha.figma.com/574f7446a6493cf7f107f651724d1f40f45c0dcf.png" alt="User Profile" class="w-full">
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="screenshot-container max-w-sm mx-auto">
+                                <img src="https://kimi-web-img.moonshot.cn/img/s3-alpha.figma.com/20a497ecea17f68acd73d574bd1a22e348e80102.png" alt="Room Creation" class="w-full">
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="screenshot-container max-w-sm mx-auto">
+                                <img src="https://kimi-web-img.moonshot.cn/img/cdn.dribbble.com/d336be52d6fabeae4823b5ab27ce5a5993de26d0.png" alt="Chat Interface" class="w-full">
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Installation Guide -->
+    <section class="py-16 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="font-display text-4xl lg:text-5xl font-bold mb-6">
+                    Installation <span class="text-gradient">Guide</span>
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Follow these simple steps to get started with Swan Star
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Step 1 -->
+                <div class="glass-card p-8 rounded-2xl text-center reveal-element">
+                    <div class="step-number mx-auto mb-6">1</div>
+                    <h3 class="font-display text-2xl font-bold mb-4">Download</h3>
+                    <p class="text-gray-300 leading-relaxed">
+                        Click the download button above to visit the Google Play Store and install the Swan Star app on your Android device.
+                    </p>
+                </div>
+                
+                <!-- Step 2 -->
+                <div class="glass-card p-8 rounded-2xl text-center reveal-element">
+                    <div class="step-number mx-auto mb-6">2</div>
+                    <h3 class="font-display text-2xl font-bold mb-4">Sign Up</h3>
+                    <p class="text-gray-300 leading-relaxed">
+                        Create your account with a simple registration process. You can sign up using your phone number or social media accounts.
+                    </p>
+                </div>
+                
+                <!-- Step 3 -->
+                <div class="glass-card p-8 rounded-2xl text-center reveal-element">
+                    <div class="step-number mx-auto mb-6">3</div>
+                    <h3 class="font-display text-2xl font-bold mb-4">Start Chatting</h3>
+                    <p class="text-gray-300 leading-relaxed">
+                        Join voice rooms, meet new people, send virtual gifts, and enjoy the ultimate social audio experience with Swan Star.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Requirements -->
+    <section class="py-16 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12">
+                <!-- Requirements -->
+                <div class="reveal-element">
+                    <h2 class="font-display text-3xl font-bold mb-8">
+                        System <span class="text-gradient">Requirements</span>
+                    </h2>
+                    <div class="glass-card p-8 rounded-2xl">
+                        <h3 class="font-semibold text-xl mb-6">Android Requirements</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                                <span class="text-gray-300">Operating System</span>
+                                <span class="font-semibold">Android 6.0+</span>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                                <span class="text-gray-300">RAM</span>
+                                <span class="font-semibold">2GB Minimum</span>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                                <span class="text-gray-300">Storage</span>
+                                <span class="font-semibold">100MB Free Space</span>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                                <span class="text-gray-300">Internet</span>
+                                <span class="font-semibold">3G/4G/WiFi</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Features List -->
+                <div class="reveal-element">
+                    <h2 class="font-display text-3xl font-bold mb-8">
+                        What's <span class="text-gradient">Included</span>
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-4 p-4 glass-card rounded-lg">
+                            <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">HD Voice Quality</h4>
+                                <p class="text-sm text-gray-400">Crystal clear audio with noise cancellation</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4 p-4 glass-card rounded-lg">
+                            <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Virtual Gifts</h4>
+                                <p class="text-sm text-gray-400">Send and receive beautiful virtual gifts</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4 p-4 glass-card rounded-lg">
+                            <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Agency System</h4>
+                                <p class="text-sm text-gray-400">Professional host management tools</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4 p-4 glass-card rounded-lg">
+                            <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Secure & Private</h4>
+                                <p class="text-sm text-gray-400">End-to-end encryption and privacy controls</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center space-x-2 mb-4">
+                    <img src="assets/logo.jpeg?v=20261229" alt="Swan Star Logo" class="w-8 h-8 rounded-full object-cover">
+                    <span class="font-display text-xl font-bold text-gradient">Swan Star</span>
+                </div>
+                <nav class="flex flex-wrap justify-center gap-4 sm:gap-6 mb-4">
+                    <a href="../delete_user_account.php" class="text-gray-400 hover:text-yellow-400 transition-colors">Delete User Account</a>
+                    <a href="terms.html" class="text-gray-400 hover:text-yellow-400 transition-colors">Terms and Conditions</a>
+                    <a href="privacy-policy.html" class="text-gray-400 hover:text-yellow-400 transition-colors">Privacy Policy</a>
+                </nav>
+                <p class="text-gray-400 mb-4">
+                    © 2025 Sky Logic Solutions. All rights reserved.
+                </p>
+                <p class="text-sm text-gray-500">
+                    Room 1208, Building 3, Jing'an International Plaza, No. 88 West Nanjing Road, Shanghai, China
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Download page specific functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDownloadCounters();
+            initializeScreenshotsSlider();
+            initializeDownloadButton();
+        });
+        
+        function initializeDownloadCounters() {
+            const counters = document.querySelectorAll('.download-counter');
+            
+            const observerOptions = {
+                threshold: 0.5,
+                rootMargin: '0px 0px -100px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const counter = entry.target;
+                        const target = parseFloat(counter.getAttribute('data-target'));
+                        
+                        anime({
+                            targets: counter,
+                            innerHTML: [0, target],
+                            duration: 2000,
+                            easing: 'easeOutQuad',
+                            round: target < 10 ? 10 : 1,
+                            update: function(anim) {
+                                const value = anim.animatables[0].target.innerHTML;
+                                if (target < 10) {
+                                    counter.innerHTML = parseFloat(value).toFixed(1);
+                                } else {
+                                    counter.innerHTML = Math.round(value).toLocaleString();
+                                }
+                            }
+                        });
+                        
+                        observer.unobserve(counter);
+                    }
+                });
+            }, observerOptions);
+            
+            counters.forEach(counter => observer.observe(counter));
+        }
+        
+        function initializeScreenshotsSlider() {
+            const slider = document.getElementById('screenshots-slider');
+            if (slider) {
+                new Splide(slider, {
+                    type: 'loop',
+                    perPage: 3,
+                    perMove: 1,
+                    gap: '2rem',
+                    autoplay: true,
+                    interval: 3000,
+                    pauseOnHover: true,
+                    breakpoints: {
+                        1024: {
+                            perPage: 2,
+                        },
+                        640: {
+                            perPage: 1,
+                        }
+                    }
+                }).mount();
+            }
+        }
+        
+        function initializeDownloadButton() {
+            const androidBtn = document.getElementById('android-download');
+            const progressBar = document.getElementById('download-progress');
+            const percentageText = document.getElementById('download-percentage');
+            
+            androidBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Animate button
+                anime({
+                    targets: this,
+                    scale: [1, 0.95, 1],
+                    duration: 300,
+                    easing: 'easeInOutQuad'
+                });
+                
+                // Show download progress
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress > 100) progress = 100;
+                    
+                    progressBar.style.width = progress + '%';
+                    percentageText.textContent = Math.round(progress) + '%';
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            SwanStar.showNotification('Download started! Check your notifications.', 'success');
+                            // Reset progress after a delay
+                            setTimeout(() => {
+                                progressBar.style.width = '0%';
+                                percentageText.textContent = '0%';
+                            }, 3000);
+                        }, 500);
+                    }
+                }, 200);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "swanstar-livekit-music-bot",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@livekit/rtc-node": "0.13.24"
+  }
+}

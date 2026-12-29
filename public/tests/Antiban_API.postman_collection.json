@@ -1,0 +1,137 @@
+{
+  "info": {
+    "name": "Antiban APIs",
+    "_postman_id": "antiban-api-collection",
+    "description": "Test antiban user-side and admin APIs for MasatVoice / Chuchu / Shaheen.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://swanstarvoice.online" },
+    { "key": "room_owner_id", "value": "100" },
+    { "key": "room_id", "value": "55" },
+    { "key": "target_user_id", "value": "200" },
+    { "key": "admin_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "User - Check Antiban",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"check_antiban\",\n  \"user_id\": {{room_owner_id}},\n  \"room_id\": {{room_id}},\n  \"target_user_id\": {{target_user_id}}\n}"
+        },
+        "url": "{{base_url}}/antiban_api.php"
+      }
+    },
+    {
+      "name": "User - Kick (blocked if antiban)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"kick_user\",\n  \"user_id\": {{room_owner_id}},\n  \"room_id\": {{room_id}},\n  \"target_user_id\": {{target_user_id}},\n  \"duration\": \"30min\"\n}"
+        },
+        "url": "{{base_url}}/room_creator_moderation_api.php"
+      }
+    },
+    {
+      "name": "User - Ban (blocked if antiban)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"ban_user\",\n  \"user_id\": {{room_owner_id}},\n  \"room_id\": {{room_id}},\n  \"target_user_id\": {{target_user_id}},\n  \"duration\": \"7days\"\n}"
+        },
+        "url": "{{base_url}}/room_creator_moderation_api.php"
+      }
+    },
+    {
+      "name": "Admin - List All Users",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "action", "value": "get_all_users" },
+            { "key": "search", "value": "" },
+            { "key": "limit", "value": "50" },
+            { "key": "offset", "value": "0" },
+            { "key": "protection_filter", "value": "all" }
+          ]
+        },
+        "url": "{{base_url}}/admin_antiban_kick.php"
+      }
+    },
+    {
+      "name": "Admin - List Antiban Active Only",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "action", "value": "get_all_users" },
+            { "key": "protection_filter", "value": "protected" },
+            { "key": "limit", "value": "50" },
+            { "key": "offset", "value": "0" }
+          ]
+        },
+        "url": "{{base_url}}/admin_antiban_kick.php"
+      }
+    },
+    {
+      "name": "Admin - Enable Antiban",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "action", "value": "set_kick_ban_protection" },
+            { "key": "admin_id", "value": "{{admin_id}}" },
+            { "key": "target_user_id", "value": "{{target_user_id}}" },
+            { "key": "protected", "value": "1" }
+          ]
+        },
+        "url": "{{base_url}}/admin_antiban_kick.php"
+      }
+    },
+    {
+      "name": "Admin - Remove Antiban",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "action", "value": "set_kick_ban_protection" },
+            { "key": "admin_id", "value": "{{admin_id}}" },
+            { "key": "target_user_id", "value": "{{target_user_id}}" },
+            { "key": "protected", "value": "0" }
+          ]
+        },
+        "url": "{{base_url}}/admin_antiban_kick.php"
+      }
+    },
+    {
+      "name": "Admin - Get User Protection Status",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "action", "value": "get_kick_ban_protection" },
+            { "key": "target_user_id", "value": "{{target_user_id}}" }
+          ]
+        },
+        "url": "{{base_url}}/admin_antiban_kick.php"
+      }
+    }
+  ]
+}

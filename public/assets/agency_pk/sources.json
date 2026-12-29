@@ -1,0 +1,15 @@
+{
+  "palace_hero_clean.png": {
+    "path": "figma/palace_hero_clean.png",
+    "source": "Existing palace_hero.png artwork repaired with the image generation tool to remove overlapping header text and a back chevron.",
+    "figma_parity": "Not verified against the original Figma file."
+  },
+  "reward_iphone17_official.png": {
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-lavender-202509_GEO_US?wid=600&hei=600&fmt=png-alpha",
+    "description": "Apple iPhone 17 product artwork, lavender."
+  },
+  "other_artwork": {
+    "source": "Assets inherited from the previous implementation in this workspace.",
+    "note": "Original Figma exports and previous phone and palace images are preserved. The OK button uses CSS because its exported artwork was absent."
+  }
+}

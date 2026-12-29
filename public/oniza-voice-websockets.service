@@ -1,0 +1,25 @@
+[Unit]
+Description=Oniza Voice WebSocket watchdog (all realtime workers)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/www/swanstar/public
+Environment=ONIZA_WS_MANAGED_BY_SYSTEMD=1
+Environment=APP_CODE=oniza
+Environment=APP_BASE_URL=https://swanstarvoice.online/
+ExecStart=/bin/bash /var/www/swanstar/public/run_websockets_oniza.sh
+Restart=always
+RestartSec=1
+TimeoutStopSec=20
+KillMode=process
+LimitNOFILE=1048576
+LimitNPROC=infinity
+OOMPolicy=continue
+StandardOutput=append:/var/www/swanstar/public/logs/oniza-websockets-service.log
+StandardError=append:/var/www/swanstar/public/logs/oniza-websockets-service.log
+
+[Install]
+WantedBy=multi-user.target

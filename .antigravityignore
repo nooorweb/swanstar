@@ -1,0 +1,71 @@
+# Secrets & local configs
+.env
+.env.*
+*.local.php
+config.php
+*credentials*
+firebase_service_account*.json
+fcm_config.php
+
+# Dependencies, compiled admin dist & vendor bundles
+vendor/
+public/vendor/
+node_modules/
+public/admin/dist/
+public/admin/src/assets/vendors/
+composer.lock
+package-lock.json
+
+# Knowledge graph, archived logs & external agent caches (query via scripts/graphify.ps1 only)
+graphify-out/
+.graphify*
+.codex/
+.codex-worktrees/
+.agents/Archive/
+TASK_HISTORY.md
+scratch/
+
+# Media, uploads, duplicate kits & binary assets
+public/uploads/
+public/assets/
+public/admin/src/assets/images/
+public/admin/src/assets/banners/
+public/api-h5/recharge-assets/
+public/oniza-web/static/
+public/reports/
+public/logs/
+event_page_copy_kit/
+*icon/
+rechage event/
+.tmp_icons/
+
+# Heavy extensions, full schema dumps & logs
+*.log
+*.sql
+!sql/*.sql
+!migrations/*.sql
+public/*_full_schema.sql
+*.diff
+*.map
+*.min.js
+*.min.css
+*.svga
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.svg
+*.ico
+*.mp4
+*.mp3
+*.mpeg
+*.wav
+*.woff
+*.woff2
+*.ttf
+*.eot
+*.pdf
+*.zip
+*.gz
+*.dmp

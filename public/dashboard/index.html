@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>
+    (function () {
+        var host = (location.hostname || '').toLowerCase();
+        var h = (location.hash || '').toLowerCase();
+        var isLegal = /^#\/(privacy|child-safety|delete-account|payment-method|payment|recharge|recharge-benefits)(\/|$|\?)/.test(h) || h === '#/privacy';
+        if (!isLegal) return;
+        var isApiHost = host === 'swanstarvoice.online' || host === 'swanstarvoice.online' || host === 'swanstarvoice.online' || host === 'swanstarvoice.online';
+        var isDrozlyPortal = host === 'www.swanstarvoice.online' || host === 'swanstarvoice.online' || host === 'swanstarvoice.online' || host === 'www.swanstarvoice.online';
+        if (isApiHost) {
+            location.replace('/' + (location.search || '') + location.hash);
+        } else if (isDrozlyPortal) {
+            location.replace('/api-h5/' + (location.search || '') + location.hash);
+        }
+    })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swan Star - Premium Voice Chat Platform</title>
+    <meta name="description" content="Join Swan Star - The ultimate voice chat room application with virtual gifts, coins, and premium social audio experiences.">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    
+    <style>
+        :root {
+            --midnight-blue: #160e05;
+            --warm-gold: #d49a37;
+            --soft-silver: #E8E8E8;
+            --pure-white: #FFFFFF;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--midnight-blue);
+            color: var(--pure-white);
+            overflow-x: hidden;
+        }
+        
+        .font-display { font-family: 'Playfair Display', serif; }
+        .font-mono { font-family: 'Space Mono', monospace; }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, #160e05 0%, #2b1b0b 50%, #160e05 100%);
+            position: relative;
+        }
+        
+        .aurora-gradient {
+            background: linear-gradient(45deg, 
+                rgba(212, 175, 55, 0.1) 0%, 
+                rgba(22, 14, 5, 0.3) 25%, 
+                rgba(212, 175, 55, 0.1) 50%, 
+                rgba(22, 14, 5, 0.3) 75%, 
+                rgba(212, 175, 55, 0.1) 100%);
+            background-size: 400% 400%;
+            animation: aurora 8s ease-in-out infinite;
+        }
+        
+        @keyframes aurora {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .particle-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .gold-glow {
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .gold-glow:hover {
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, var(--warm-gold) 0%, #f4d03f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-blur {
+            background: rgba(22, 14, 5, 0.9);
+            backdrop-filter: blur(20px);
+        }
+        
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+        
+        .reveal-element.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .floating-mockup {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .pulse-gold {
+            animation: pulseGold 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGold {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .stats-counter {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 nav-blur border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <img src="assets/logo.jpeg?v=20261229" alt="Swan Star Logo" class="w-8 h-8 rounded-full object-cover">
+                    <span class="font-display text-xl font-bold text-gradient">Swan Star</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link text-white hover:text-yellow-400 transition-colors">Home</a>
+                    <a href="about.html" class="nav-link text-white hover:text-yellow-400 transition-colors">About</a>
+                    <a href="features.html" class="nav-link text-white hover:text-yellow-400 transition-colors">Features</a>
+                    <a href="download.html" class="nav-link text-white hover:text-yellow-400 transition-colors">Download</a>
+                    <a href="contact.html" class="nav-link text-white hover:text-yellow-400 transition-colors">Contact</a>
+                    <a href="admin.html" class="nav-link text-white hover:text-yellow-400 transition-colors">Admin</a>
+                    <a href="../delete_user_account.php" class="nav-link text-white hover:text-yellow-400 transition-colors">Delete Account</a>
+                    <a href="terms.html" class="nav-link text-white hover:text-yellow-400 transition-colors">Terms</a>
+                    <a href="privacy-policy.html" class="nav-link text-white hover:text-yellow-400 transition-colors">Privacy</a>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-white hover:text-yellow-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900/95 backdrop-blur-lg border-t border-white/10">
+            <div class="px-4 py-4 space-y-2">
+                <a href="#home" class="block py-2 text-white hover:text-yellow-400 transition-colors">Home</a>
+                <a href="about.html" class="block py-2 text-white hover:text-yellow-400 transition-colors">About</a>
+                <a href="features.html" class="block py-2 text-white hover:text-yellow-400 transition-colors">Features</a>
+                <a href="download.html" class="block py-2 text-white hover:text-yellow-400 transition-colors">Download</a>
+                <a href="contact.html" class="block py-2 text-white hover:text-yellow-400 transition-colors">Contact</a>
+                <a href="admin.html" class="block py-2 text-white hover:text-yellow-400 transition-colors">Admin</a>
+                <a href="../delete_user_account.php" class="block py-2 text-white hover:text-yellow-400 transition-colors">Delete Account</a>
+                <a href="terms.html" class="block py-2 text-white hover:text-yellow-400 transition-colors">Terms & Conditions</a>
+                <a href="privacy-policy.html" class="block py-2 text-white hover:text-yellow-400 transition-colors">Privacy Policy</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg min-h-screen flex items-center relative overflow-hidden">
+        <div class="particle-container" id="particle-container"></div>
+        <div class="aurora-gradient absolute inset-0"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <!-- Left Content -->
+                <div class="space-y-8">
+                    <div class="space-y-4">
+                        <h1 class="font-display text-5xl lg:text-7xl font-bold leading-tight">
+                            <span class="text-white">Connect Through</span>
+                            <br>
+                            <span class="text-gradient" id="typed-text"></span>
+                        </h1>
+                        <p class="text-xl text-gray-300 max-w-lg leading-relaxed">
+                            Join the premium voice chat platform where communities thrive, friendships blossom, and voices create magic. Experience social audio like never before.
+                        </p>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="download.html" class="gold-glow bg-gradient-to-r from-yellow-500 to-yellow-600 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:from-yellow-400 hover:to-yellow-500 transition-all duration-300 text-center">
+                            Download Now
+                        </a>
+                        <a href="features.html" class="glass-card text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white/10 transition-all duration-300 text-center">
+                            Explore Features
+                        </a>
+                    </div>
+                    
+                    <!-- Live Stats -->
+                    <div class="flex items-center space-x-8 pt-8">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-gradient stats-counter" data-target="50000">0</div>
+                            <div class="text-sm text-gray-400">Active Users</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-gradient stats-counter" data-target="1200">0</div>
+                            <div class="text-sm text-gray-400">Voice Rooms</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-gradient stats-counter" data-target="25">0</div>
+                            <div class="text-sm text-gray-400">Countries</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Content - App Mockup -->
+                <div class="relative">
+                    <div class="floating-mockup">
+                        <img src="resources/hero-main.png" alt="Swan Star App Interface" class="w-full max-w-md mx-auto">
+                    </div>
+                    
+                    <!-- Floating Elements -->
+                    <div class="absolute -top-4 -right-4 w-16 h-16 bg-yellow-400/20 rounded-full pulse-gold"></div>
+                    <div class="absolute -bottom-4 -left-4 w-12 h-12 bg-yellow-400/10 rounded-full pulse-gold" style="animation-delay: 1s;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Preview -->
+    <section class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="font-display text-4xl lg:text-5xl font-bold mb-6">
+                    Why Choose <span class="text-gradient">Swan Star</span>
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Experience the next generation of voice chat with premium features designed for meaningful connections
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Voice Rooms -->
+                <div class="glass-card p-8 rounded-2xl reveal-element hover:bg-white/10 transition-all duration-300">
+                    <div class="w-16 h-16 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold mb-4">Premium Voice Rooms</h3>
+                    <p class="text-gray-300 leading-relaxed">
+                        Crystal-clear audio quality with advanced noise cancellation. Create private or public rooms for any occasion.
+                    </p>
+                </div>
+                
+                <!-- Virtual Gifts -->
+                <div class="glass-card p-8 rounded-2xl reveal-element hover:bg-white/10 transition-all duration-300">
+                    <div class="w-16 h-16 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold mb-4">Virtual Gifts & Coins</h3>
+                    <p class="text-gray-300 leading-relaxed">
+                        Express appreciation with beautiful virtual gifts. Earn coins and build your reputation in the community.
+                    </p>
+                </div>
+                
+                <!-- Agency System -->
+                <div class="glass-card p-8 rounded-2xl reveal-element hover:bg-white/10 transition-all duration-300">
+                    <div class="w-16 h-16 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold mb-4">Agency & Host System</h3>
+                    <p class="text-gray-300 leading-relaxed">
+                        Professional host management with revenue sharing. Build your agency and grow your influence.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="font-display text-4xl lg:text-5xl font-bold mb-6">
+                    Loved by <span class="text-gradient">Users Worldwide</span>
+                </h2>
+            </div>
+            
+            <div class="splide" id="testimonials-slider">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="glass-card p-8 rounded-2xl text-center max-w-2xl mx-auto">
+                                <div class="flex justify-center mb-6">
+                                    <img src="https://kimi-web-img.moonshot.cn/img/media.istockphoto.com/331b5c2f6fb40eae0d8b528be064c111083bba49.jpg" alt="Sarah Chen" class="w-16 h-16 rounded-full object-cover">
+                                </div>
+                                <p class="text-lg text-gray-300 mb-6 italic">
+                                    "Swan Star has transformed how I connect with my audience. The audio quality is incredible, and the virtual gifts system makes interactions so much more engaging!"
+                                </p>
+                                <div class="text-yellow-400 font-semibold">Sarah Chen</div>
+                                <div class="text-sm text-gray-400">Content Creator, Shanghai</div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="glass-card p-8 rounded-2xl text-center max-w-2xl mx-auto">
+                                <div class="flex justify-center mb-6">
+                                    <img src="https://kimi-web-img.moonshot.cn/img/img.freepik.com/42888f37f8adeb73d07cca13a0495ae5ac6fb41c.jpg" alt="Ahmed Hassan" class="w-16 h-16 rounded-full object-cover">
+                                </div>
+                                <p class="text-lg text-gray-300 mb-6 italic">
+                                    "As an agency owner, the revenue sharing system is transparent and fair. My hosts are happy, and our community keeps growing stronger."
+                                </p>
+                                <div class="text-yellow-400 font-semibold">Ahmed Hassan</div>
+                                <div class="text-sm text-gray-400">Agency Owner, Dubai</div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="glass-card p-8 rounded-2xl text-center max-w-2xl mx-auto">
+                                <div class="flex justify-center mb-6">
+                                    <img src="https://kimi-web-img.moonshot.cn/img/headshots-inc.com/f24126e602095dc1b6ee046df8127984ba61186a.jpg" alt="Maria Rodriguez" class="w-16 h-16 rounded-full object-cover">
+                                </div>
+                                <p class="text-lg text-gray-300 mb-6 italic">
+                                    "The privacy features and moderation tools make this the safest platform for meaningful conversations. I can finally be myself online."
+                                </p>
+                                <div class="text-yellow-400 font-semibold">Maria Rodriguez</div>
+                                <div class="text-sm text-gray-400">Community Manager, Madrid</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 relative">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="glass-card p-12 rounded-3xl reveal-element">
+                <h2 class="font-display text-4xl lg:text-5xl font-bold mb-6">
+                    Ready to <span class="text-gradient">Join the Conversation</span>?
+                </h2>
+                <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
+                    Download Swan Star today and discover a world of meaningful connections, engaging conversations, and endless possibilities.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="download.html" class="gold-glow bg-gradient-to-r from-yellow-500 to-yellow-600 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:from-yellow-400 hover:to-yellow-500 transition-all duration-300">
+                        Download for Free
+                    </a>
+                    <a href="features.html" class="glass-card text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white/10 transition-all duration-300">
+                        Learn More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center space-x-2 mb-4">
+                    <img src="assets/logo.jpeg?v=20261229" alt="Swan Star Logo" class="w-8 h-8 rounded-full object-cover">
+                    <span class="font-display text-xl font-bold text-gradient">Swan Star</span>
+                </div>
+                <nav class="flex flex-wrap justify-center gap-4 sm:gap-6 mb-4">
+                    <a href="../delete_user_account.php" class="text-gray-400 hover:text-yellow-400 transition-colors">Delete User Account</a>
+                    <a href="terms.html" class="text-gray-400 hover:text-yellow-400 transition-colors">Terms and Conditions</a>
+                    <a href="privacy-policy.html" class="text-gray-400 hover:text-yellow-400 transition-colors">Privacy Policy</a>
+                </nav>
+                <p class="text-gray-400 mb-4">
+                    © 2025 Sky Logic Solutions. All rights reserved.
+                </p>
+                <p class="text-sm text-gray-500">
+                    Room 1208, Building 3, Jing'an International Plaza, No. 88 West Nanjing Road, Shanghai, China
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

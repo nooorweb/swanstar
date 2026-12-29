@@ -1,0 +1,1 @@
+* * * * * root /usr/bin/flock -n /var/lock/swanstar-customer-service-reminders.lock /usr/bin/php /var/www/swanstar/public/cron_customer_service_reminders.php >> /var/log/swanstar-customer-service-reminders.log 2>&1

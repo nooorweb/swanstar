@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Event Listener - Gift Events</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .connection-panel {
+            padding: 25px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .connection-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+            font-size: 13px;
+        }
+        
+        .form-group input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .connection-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-connect {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-connect:hover {
+            background: #218838;
+        }
+        
+        .btn-disconnect {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-disconnect:hover {
+            background: #c82333;
+        }
+        
+        .btn-clear {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: #5a6268;
+        }
+        
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 25px;
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #dc3545;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.connected {
+            background: #28a745;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .status-text {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .event-stats {
+            display: flex;
+            gap: 20px;
+            margin-left: auto;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .events-container {
+            padding: 25px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .event-log {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .event-item {
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            background: #f8f9fa;
+            transition: all 0.3s;
+        }
+        
+        .event-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .event-item.gift-sent {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .event-item.error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .event-type {
+            font-weight: 700;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .event-time {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .event-data {
+            background: white;
+            padding: 12px;
+            border-radius: 5px;
+            margin-top: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .gift-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .gift-detail-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .gift-detail-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .gift-detail-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💬 WebSocket Event Listener</h1>
+            <p>Real-time chat and gift event monitoring</p>
+        </div>
+        
+        <div class="connection-panel">
+            <div class="connection-form">
+                <div class="form-group">
+                    <label for="wsUrl">WebSocket URL</label>
+                    <input type="text" id="wsUrl" value="ws://localhost:8089" placeholder="ws://localhost:8089">
+                </div>
+                <div class="form-group">
+                    <label for="userId">User ID</label>
+                    <input type="number" id="userId" placeholder="Enter user ID" required>
+                </div>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label for="userName">Name</label>
+                    <input type="text" id="userName" placeholder="Enter name">
+                </div>
+            </div>
+            <div class="connection-controls">
+                <button class="btn-connect" id="connectBtn" onclick="connectWebSocket()">Connect</button>
+                <button class="btn-disconnect" id="disconnectBtn" onclick="disconnectWebSocket()" disabled>Disconnect</button>
+                <button class="btn-clear" onclick="clearEvents()">Clear Events</button>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-indicator" id="statusIndicator"></div>
+            <span class="status-text" id="statusText">Disconnected</span>
+            <div class="event-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalEvents">0</div>
+                    <div class="stat-label">Total Events</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="giftEvents">0</div>
+                    <div class="stat-label">Chat Events</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="events-container">
+            <div class="event-log" id="eventLog">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <p>No events yet. Connect to WebSocket to start listening...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let socket = null;
+        let eventCount = 0;
+        let giftEventCount = 0;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 5;
+
+        function updateStatus(connected) {
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            const connectBtn = document.getElementById('connectBtn');
+            const disconnectBtn = document.getElementById('disconnectBtn');
+            
+            if (connected) {
+                indicator.classList.add('connected');
+                statusText.textContent = 'Connected';
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+            } else {
+                indicator.classList.remove('connected');
+                statusText.textContent = 'Disconnected';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+            }
+        }
+
+        function addEvent(eventType, data) {
+            eventCount++;
+            const eventLog = document.getElementById('eventLog');
+            
+            // Remove empty state if it exists
+            const emptyState = eventLog.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.remove();
+            }
+            
+            const eventItem = document.createElement('div');
+            eventItem.className = 'event-item';
+            
+            // Add specific class for gift and chat events
+            if (eventType === 'gift:sent' || eventType.includes('gift')) {
+                eventItem.classList.add('gift-sent');
+                giftEventCount++;
+            }
+            if (eventType === 'chat:message' || eventType === 'chat:typing' || eventType === 'chat:read' || eventType === 'chat:user_status' || eventType === 'chat:connected' || eventType === 'chat:online_contacts') {
+                eventItem.classList.add('gift-sent');
+                giftEventCount++;
+            }
+            
+            // Add error class for error events
+            if (eventType === 'error' || (data && data.status === 'error')) {
+                eventItem.classList.add('error');
+            }
+            
+            const timestamp = new Date().toLocaleTimeString();
+            
+            let eventContent = '';
+            
+            // Special formatting for connection close events with errors
+            if (eventType === 'connection' && data && data.status === 'disconnected' && data.code && data.code !== 1000) {
+                eventContent = `
+                    <div class="event-header">
+                        <span class="event-type">❌ Connection Closed (Error)</span>
+                        <span class="event-time">${timestamp}</span>
+                    </div>
+                    <div class="gift-details">
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Status</div>
+                            <div class="gift-detail-value" style="color: #dc3545;">${data.status}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Close Code</div>
+                            <div class="gift-detail-value">${data.code}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Code Description</div>
+                            <div class="gift-detail-value">${data.codeMessage || 'Unknown'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Reason</div>
+                            <div class="gift-detail-value">${data.reason || 'No reason provided'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Clean Close</div>
+                            <div class="gift-detail-value">${data.wasClean ? 'Yes' : 'No'}</div>
+                        </div>
+                        ${data.message ? `
+                        <div class="gift-detail-item" style="grid-column: 1 / -1;">
+                            <div class="gift-detail-label">Error Message</div>
+                            <div class="gift-detail-value" style="color: #dc3545; word-break: break-word;">${data.message}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <details style="margin-top: 10px;">
+                        <summary style="cursor: pointer; font-weight: 600; color: #dc3545;">View Full Error Data</summary>
+                        <div class="event-data">${JSON.stringify(data, null, 2)}</div>
+                    </details>
+                `;
+            }
+            // Special formatting for connection events
+            else if (eventType === 'chat:connected' && data && data.data) {
+                const connData = data.data;
+                eventContent = `
+                    <div class="event-header">
+                        <span class="event-type">✅ Connected to Chat Server</span>
+                        <span class="event-time">${timestamp}</span>
+                    </div>
+                    <div class="gift-details">
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">User ID</div>
+                            <div class="gift-detail-value">${connData.user_id || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Connected Users</div>
+                            <div class="gift-detail-value">${connData.connected_users || 0}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Status</div>
+                            <div class="gift-detail-value">${connData.message || 'Connected'}</div>
+                        </div>
+                    </div>
+                    <details style="margin-top: 10px;">
+                        <summary style="cursor: pointer; font-weight: 600; color: #667eea;">View Full Data</summary>
+                        <div class="event-data">${JSON.stringify(data, null, 2)}</div>
+                    </details>
+                `;
+            }
+            // Special formatting for user status events
+            else if (eventType === 'chat:user_status' && data && data.data) {
+                const statusData = data.data;
+                const statusIcon = statusData.status === 'online' ? '🟢' : '🔴';
+                eventContent = `
+                    <div class="event-header">
+                        <span class="event-type">${statusIcon} User Status Change</span>
+                        <span class="event-time">${timestamp}</span>
+                    </div>
+                    <div class="gift-details">
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">User ID</div>
+                            <div class="gift-detail-value">${statusData.user_id || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Status</div>
+                            <div class="gift-detail-value">${statusData.status || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Timestamp</div>
+                            <div class="gift-detail-value">${statusData.timestamp || timestamp}</div>
+                        </div>
+                    </div>
+                    <details style="margin-top: 10px;">
+                        <summary style="cursor: pointer; font-weight: 600; color: #667eea;">View Full Data</summary>
+                        <div class="event-data">${JSON.stringify(data, null, 2)}</div>
+                    </details>
+                `;
+            }
+            // Special formatting for chat message events
+            else if (eventType === 'chat:message' && data && data.data) {
+                const chatData = data.data;
+                const sender = chatData.sender || {};
+                eventContent = `
+                    <div class="event-header">
+                        <span class="event-type">💬 Chat Message</span>
+                        <span class="event-time">${timestamp}</span>
+                    </div>
+                    <div class="gift-details">
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Message ID</div>
+                            <div class="gift-detail-value">${chatData.message_id || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Sender ID</div>
+                            <div class="gift-detail-value">${chatData.sender_id || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Receiver ID</div>
+                            <div class="gift-detail-value">${chatData.receiver_id || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Message Type</div>
+                            <div class="gift-detail-value">${chatData.message_type || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Sender Name</div>
+                            <div class="gift-detail-value">${sender.name || sender.username || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Created At</div>
+                            <div class="gift-detail-value">${chatData.created_at || timestamp}</div>
+                        </div>
+                    </div>
+                    ${chatData.message ? `<div style="margin-top: 10px; padding: 10px; background: white; border-radius: 5px;"><strong>Message:</strong> ${chatData.message}</div>` : ''}
+                    ${chatData.media_url ? `<div style="margin-top: 10px; padding: 10px; background: white; border-radius: 5px;"><strong>Media URL:</strong> <a href="${chatData.media_url}" target="_blank">${chatData.media_url}</a></div>` : ''}
+                    ${chatData.media_duration ? `<div style="margin-top: 10px; padding: 10px; background: white; border-radius: 5px;"><strong>Duration:</strong> ${chatData.media_duration}s</div>` : ''}
+                    <details style="margin-top: 10px;">
+                        <summary style="cursor: pointer; font-weight: 600; color: #667eea;">View Full Data</summary>
+                        <div class="event-data">${JSON.stringify(data, null, 2)}</div>
+                    </details>
+                `;
+            }
+            // Special formatting for gift events
+            else if (eventType === 'gift:sent' && data && data.data) {
+                const giftData = data.data;
+                eventContent = `
+                    <div class="event-header">
+                        <span class="event-type">🎁 Gift Sent Event</span>
+                        <span class="event-time">${timestamp}</span>
+                    </div>
+                    <div class="gift-details">
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Transaction ID</div>
+                            <div class="gift-detail-value">${giftData.transaction_id || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Sender ID</div>
+                            <div class="gift-detail-value">${giftData.sender_id || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Receiver ID</div>
+                            <div class="gift-detail-value">${giftData.receiver_id || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Gift Name</div>
+                            <div class="gift-detail-value">${giftData.gift_name || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Gift Price</div>
+                            <div class="gift-detail-value">${giftData.gift_price || giftData.sender_paid_with || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Coin Type</div>
+                            <div class="gift-detail-value">${giftData.coin_type || giftData.sender_paid_with || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Room ID</div>
+                            <div class="gift-detail-value">${giftData.room_id || 'N/A'}</div>
+                        </div>
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Timestamp</div>
+                            <div class="gift-detail-value">${giftData.timestamp || timestamp}</div>
+                        </div>
+                    </div>
+                    ${giftData.message ? `<div style="margin-top: 10px; padding: 10px; background: white; border-radius: 5px;"><strong>Message:</strong> ${giftData.message}</div>` : ''}
+                    <details style="margin-top: 10px;">
+                        <summary style="cursor: pointer; font-weight: 600; color: #667eea;">View Full Data</summary>
+                        <div class="event-data">${JSON.stringify(data, null, 2)}</div>
+                    </details>
+                `;
+            } else if (eventType === 'error' || (data && data.status === 'error')) {
+                // Special formatting for error events
+                eventContent = `
+                    <div class="event-header">
+                        <span class="event-type">❌ ${eventType === 'error' ? 'Error' : eventType}</span>
+                        <span class="event-time">${timestamp}</span>
+                    </div>
+                    <div class="gift-details">
+                        ${data.message ? `
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Error Message</div>
+                            <div class="gift-detail-value" style="color: #dc3545;">${data.message}</div>
+                        </div>
+                        ` : ''}
+                        ${data.error ? `
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Error Details</div>
+                            <div class="gift-detail-value" style="color: #dc3545;">${data.error}</div>
+                        </div>
+                        ` : ''}
+                        ${data.errorMessage ? `
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Error Message</div>
+                            <div class="gift-detail-value" style="color: #dc3545;">${data.errorMessage}</div>
+                        </div>
+                        ` : ''}
+                        ${data.code !== undefined ? `
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Error Code</div>
+                            <div class="gift-detail-value">${data.code}</div>
+                        </div>
+                        ` : ''}
+                        ${data.codeMessage ? `
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Code Description</div>
+                            <div class="gift-detail-value">${data.codeMessage}</div>
+                        </div>
+                        ` : ''}
+                        ${data.reason ? `
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Reason</div>
+                            <div class="gift-detail-value">${data.reason}</div>
+                        </div>
+                        ` : ''}
+                        ${data.wasClean !== undefined ? `
+                        <div class="gift-detail-item">
+                            <div class="gift-detail-label">Clean Close</div>
+                            <div class="gift-detail-value">${data.wasClean ? 'Yes' : 'No'}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <details style="margin-top: 10px;">
+                        <summary style="cursor: pointer; font-weight: 600; color: #dc3545;">View Full Error Data</summary>
+                        <div class="event-data">${JSON.stringify(data, null, 2)}</div>
+                    </details>
+                `;
+            } else {
+                // Generic event formatting
+                eventContent = `
+                    <div class="event-header">
+                        <span class="event-type">${eventType}</span>
+                        <span class="event-time">${timestamp}</span>
+                    </div>
+                    <div class="event-data">${JSON.stringify(data, null, 2)}</div>
+                `;
+            }
+            
+            eventItem.innerHTML = eventContent;
+            eventLog.insertBefore(eventItem, eventLog.firstChild);
+            
+            // Update stats
+            document.getElementById('totalEvents').textContent = eventCount;
+            document.getElementById('giftEvents').textContent = giftEventCount;
+            
+            // Auto-scroll to top
+            eventLog.scrollTop = 0;
+        }
+
+        function connectWebSocket() {
+            const wsUrl = document.getElementById('wsUrl').value;
+            const userId = document.getElementById('userId').value;
+            const username = document.getElementById('username').value || '';
+            const userName = document.getElementById('userName').value || '';
+            
+            if (!userId) {
+                alert('Please enter a User ID');
+                return;
+            }
+            
+            // Build WebSocket URL with query parameters
+            const url = new URL(wsUrl);
+            url.searchParams.set('user_id', userId);
+            if (username) url.searchParams.set('username', username);
+            if (userName) url.searchParams.set('name', userName);
+            
+            try {
+                socket = new WebSocket(url.toString());
+                
+                socket.onopen = function(event) {
+                    console.log('✅ WebSocket connected:', event);
+                    updateStatus(true);
+                    reconnectAttempts = 0;
+                    addEvent('connection', {
+                        status: 'connected',
+                        message: 'WebSocket connection established',
+                        url: wsUrl
+                    });
+                };
+                
+                socket.onmessage = function(event) {
+                    console.log('📨 Received WebSocket message:', event.data);
+                    try {
+                        const data = JSON.parse(event.data);
+                        console.log('📦 Parsed data:', data);
+                        
+                        // Handle different event formats
+                        if (data.event) {
+                            // Event format: { event: 'gift:sent', data: {...} }
+                            console.log('🎯 Event detected:', data.event);
+                            addEvent(data.event, data);
+                        } else if (data.status) {
+                            // Response format: { status: 'success', message: '...', data: {...} }
+                            if (data.status === 'success' && data.data) {
+                                // Check if it's a gift-related response
+                                if (data.data.gift_id || data.data.gift_name) {
+                                    addEvent('gift:sent', data);
+                                } else {
+                                    addEvent(data.status, data);
+                                }
+                            } else {
+                                addEvent(data.status, data);
+                            }
+                        } else {
+                            // Generic data format
+                            addEvent('message', data);
+                        }
+                    } catch (e) {
+                        // If not JSON, display as text
+                        addEvent('message', { raw: event.data });
+                    }
+                };
+                
+                socket.onerror = function(error) {
+                    console.error('❌ WebSocket error:', error);
+                    const errorDetails = {
+                        status: 'error',
+                        message: 'WebSocket error occurred',
+                        error: error.toString(),
+                        errorType: error.type || 'Unknown',
+                        errorTarget: error.target ? {
+                            url: error.target.url,
+                            readyState: error.target.readyState,
+                            protocol: error.target.protocol
+                        } : null
+                    };
+                    
+                    // Try to get more error information
+                    if (error.message) {
+                        errorDetails.errorMessage = error.message;
+                    }
+                    if (error.stack) {
+                        errorDetails.errorStack = error.stack;
+                    }
+                    
+                    addEvent('error', errorDetails);
+                };
+                
+                socket.onclose = function(event) {
+                    updateStatus(false);
+                    
+                    // Determine close reason based on code
+                    let closeReason = event.reason || 'Unknown reason';
+                    let errorMessage = '';
+                    
+                    // WebSocket close codes
+                    const closeCodeMessages = {
+                        1000: 'Normal Closure',
+                        1001: 'Going Away',
+                        1002: 'Protocol Error',
+                        1003: 'Unsupported Data',
+                        1004: 'Reserved',
+                        1005: 'No Status Received',
+                        1006: 'Abnormal Closure',
+                        1007: 'Invalid Frame Payload Data',
+                        1008: 'Policy Violation',
+                        1009: 'Message Too Big',
+                        1010: 'Mandatory Extension',
+                        1011: 'Internal Server Error',
+                        1012: 'Service Restart',
+                        1013: 'Try Again Later',
+                        1014: 'Bad Gateway',
+                        1015: 'TLS Handshake'
+                    };
+                    
+                    const codeMessage = closeCodeMessages[event.code] || `Unknown Code (${event.code})`;
+                    
+                    if (event.code !== 1000) {
+                        errorMessage = `Connection closed unexpectedly. Code: ${event.code} (${codeMessage})`;
+                        if (event.reason) {
+                            errorMessage += ` - Reason: ${event.reason}`;
+                        }
+                        if (!event.wasClean) {
+                            errorMessage += ' - Connection was not cleanly closed';
+                        }
+                    }
+                    
+                    const closeDetails = {
+                        status: 'disconnected',
+                        message: event.code === 1000 ? 'WebSocket connection closed normally' : errorMessage || 'WebSocket connection closed',
+                        code: event.code,
+                        codeMessage: codeMessage,
+                        reason: closeReason,
+                        wasClean: event.wasClean,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    addEvent('connection', closeDetails);
+                    
+                    // Attempt to reconnect if it wasn't a manual disconnect
+                    if (event.code !== 1000 && reconnectAttempts < maxReconnectAttempts) {
+                        reconnectAttempts++;
+                        setTimeout(() => {
+                            addEvent('connection', {
+                                status: 'reconnecting',
+                                message: `Attempting to reconnect (${reconnectAttempts}/${maxReconnectAttempts})...`,
+                                previousError: errorMessage
+                            });
+                            connectWebSocket();
+                        }, 3000);
+                    } else if (event.code !== 1000 && reconnectAttempts >= maxReconnectAttempts) {
+                        addEvent('error', {
+                            status: 'error',
+                            message: 'Max reconnection attempts reached',
+                            error: errorMessage,
+                            reconnectAttempts: reconnectAttempts
+                        });
+                    }
+                };
+                
+            } catch (error) {
+                alert('Error connecting to WebSocket: ' + error.message);
+                updateStatus(false);
+            }
+        }
+
+        function disconnectWebSocket() {
+            if (socket) {
+                socket.close(1000, 'Manual disconnect');
+                socket = null;
+                updateStatus(false);
+            }
+        }
+
+        function clearEvents() {
+            const eventLog = document.getElementById('eventLog');
+            eventLog.innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <p>No events yet. Connect to WebSocket to start listening...</p>
+                </div>
+            `;
+            eventCount = 0;
+            giftEventCount = 0;
+            document.getElementById('totalEvents').textContent = '0';
+            document.getElementById('giftEvents').textContent = '0';
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            if (socket) {
+                socket.close();
+            }
+        });
+    </script>
+</body>
+</html>

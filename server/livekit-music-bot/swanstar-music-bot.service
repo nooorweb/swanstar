@@ -1,0 +1,15 @@
+[Unit]
+Description=Swan Star LiveKit room music bot
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/swanstar/server/livekit-music-bot
+ExecStart=/usr/bin/node /var/www/swanstar/server/livekit-music-bot/bot.mjs
+Restart=always
+RestartSec=2
+Environment=MUSIC_BOT_PORT=58110
+Environment=MUSIC_BOT_TOKEN=<CHANGE_ME>
+
+[Install]
+WantedBy=multi-user.target

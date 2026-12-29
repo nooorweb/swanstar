@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090811">
+  <title>Weekly Stars Reward â€” Swan Star</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090811;
+      --gold-light: #fff4e0;
+      --gold-mid: #ffdfa9;
+      --gold-dark: #e2975d;
+      --neon-cyan: #5ce1e6;
+      --neon-blue: #55b2ff;
+      --text-muted: #8da4c4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg-dark);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #eeeeee;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+    }
+
+    /* 390px Mobile Viewport Container */
+    .app-screen {
+      width: 100%;
+      max-width: 400px;
+      min-height: 100vh;
+      background: var(--bg-dark);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+      padding-bottom: calc(75px + env(safe-area-inset-bottom));
+    }
+
+    /* Top Sticky Navigation Bar (love star / game king spec) */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 56px;
+      padding: calc(6px + env(safe-area-inset-top)) 16px 8px;
+      background: rgba(9, 8, 17, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-back:active {
+      transform: scale(0.9);
+    }
+
+    .btn-back img {
+      width: 26px;
+      height: 29px;
+      object-fit: contain;
+    }
+
+    .header-title {
+      font-size: 19px;
+      font-weight: 600;
+      color: #eeeeee;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+    }
+
+    /* Right Side Logged-in User Chip */
+    .header-user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(25, 35, 60, 0.55);
+      border: 1px solid rgba(110, 168, 254, 0.25);
+      padding: 3px 8px 3px 4px;
+      border-radius: 20px;
+      max-width: 140px;
+    }
+
+    .header-user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid rgba(255, 215, 140, 0.8);
+      background: #17203b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .header-user-avatar .avatar-fallback {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd88a;
+    }
+
+    .header-user-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Hero Banner Area */
+    .hero-section {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      margin: 0 auto;
+    }
+
+    .hero-bg-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 410px;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .hero-logo-box {
+      position: absolute;
+      top: 73px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .hero-logo-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 38px;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold-mid) 30%, var(--gold-dark) 70%, #9a5323 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 14px rgba(255, 175, 90, 0.45));
+      line-height: 1.1;
+    }
+
+    .hero-logo-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 7px;
+      color: rgba(255, 230, 200, 0.75);
+      margin-top: 4px;
+      text-indent: 7px;
+    }
+
+    .btn-rule {
+      position: absolute;
+      top: 249px;
+      right: 0;
+      width: 63px;
+      height: 26px;
+      background: rgba(12, 19, 44, 0.7);
+      border: 1px solid rgba(110, 168, 254, 0.45);
+      border-right: none;
+      border-radius: 14px 0 0 14px;
+      color: #9ac2ff;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+
+    .btn-rule:hover, .btn-rule:active {
+      background: rgba(25, 45, 95, 0.85);
+      color: #ffffff;
+      border-color: #79aeff;
+    }
+
+    /* Countdown Section */
+    .countdown-section {
+      width: 279px;
+      height: 79px;
+      margin: -27px auto 0;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .countdown-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 58px;
+    }
+
+    .countdown-card {
+      width: 54px;
+      height: 54px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .countdown-card-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .countdown-val {
+      position: relative;
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(110, 200, 255, 0.9);
+      z-index: 2;
+    }
+
+    .countdown-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 5px;
+      letter-spacing: -0.2px;
+    }
+
+    /* Week Star / Reward Tab Switcher */
+    .event-view-nav {
+      width: 367px;
+      height: 52px;
+      margin: 22px auto 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .event-nav-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .tab-half-btn {
+      width: 50%;
+      height: 100%;
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      /* Labels are painted in nav_week_star.png. A second text layer
+         plus the glow shadow stacked on top and looked blurred. */
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+      transition: all 0.2s ease;
+    }
+
+    .tab-half-btn.active {
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+    }
+
+    /* Main Content Wrapper (Ranking & Rewards) */
+    .ranking-container {
+      width: 335px;
+      margin: 15px auto 0;
+      position: relative;
+      min-height: 784px;
+    }
+
+    .arch-frame-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ranking-inner-content {
+      position: relative;
+      z-index: 5;
+      padding: 24px 19px 24px;
+    }
+
+    /* This Week / Last Week Sub-Tabs */
+    .period-tabs {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-bottom: 22px;
+      padding: 0 10px;
+    }
+
+    .period-btn {
+      background: none;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.65);
+      cursor: pointer;
+      padding: 6px 12px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .period-btn.active {
+      color: var(--neon-blue);
+      text-shadow: 0 0 10px rgba(85, 178, 255, 0.8);
+    }
+
+    .period-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 2px;
+      background: var(--neon-blue);
+      border-radius: 2px;
+      box-shadow: 0 0 8px var(--neon-blue);
+    }
+
+    /* Top Rewards Preview (3 Cards) */
+    .rewards-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .reward-card {
+      width: 94px;
+      height: 135px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .reward-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .reward-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Dynamic Event Gifts added by Admin from Dashboard -> Gifting */
+    .reward-card.is-dynamic {
+      background: radial-gradient(circle at 50% 35%, rgba(25, 45, 90, 0.85) 0%, rgba(8, 12, 28, 0.96) 85%);
+      border-radius: 12px;
+      padding: 6px 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .reward-card.is-dynamic.rank-1 {
+      border: 1.5px solid #ffdfa9;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.35), inset 0 0 10px rgba(255, 215, 0, 0.15);
+    }
+
+    .reward-card.is-dynamic.rank-2 {
+      border: 1.5px solid #a4d8ff;
+      box-shadow: 0 0 12px rgba(92, 225, 230, 0.35), inset 0 0 10px rgba(92, 225, 230, 0.15);
+    }
+
+    .reward-card.is-dynamic.rank-3 {
+      border: 1.5px solid #d8b4fe;
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.35), inset 0 0 10px rgba(192, 132, 252, 0.15);
+    }
+
+    .reward-card.is-dynamic .reward-gift-thumb-box {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      min-height: 0;
+    }
+
+    .reward-card.is-dynamic .reward-gift-thumb {
+      max-width: 62px;
+      max-height: 62px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+      animation: giftFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes giftFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .reward-dynamic-price-pill {
+      width: calc(100% - 6px);
+      background: linear-gradient(90deg, #1b3870 0%, #295aa6 100%);
+      border: 1px solid rgba(110, 168, 254, 0.7);
+      border-radius: 10px;
+      padding: 2px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff4e0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .reward-dynamic-price-pill .coin-icon {
+      font-size: 10px;
+      line-height: 1;
+    }
+
+    /* Ranking List Rows */
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .rank-row-item {
+      width: 297px;
+      height: 60px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .rank-row-item:hover {
+      transform: scale(1.02);
+    }
+
+    .rank-row-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .rank-row-body {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+    }
+
+    .rank-badge-col {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 18px;
+      flex-shrink: 0;
+    }
+
+    .rank-badge-img {
+      width: 28px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .rank-number-text {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #9cbce5;
+      text-shadow: 0 0 8px rgba(100, 160, 240, 0.7);
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 215, 140, 0.8);
+      box-shadow: 0 0 8px rgba(255, 200, 100, 0.4);
+      background: #17203b;
+    }
+
+    .user-flag {
+      position: absolute;
+      bottom: -2px;
+      left: 1px;
+      width: 16px;
+      height: 11px;
+      border-radius: 2px;
+      object-fit: cover;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .user-name-col {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.2px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .user-score-col {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(92, 225, 230, 0.65);
+      margin-left: 8px;
+      margin-right: 48px;
+      flex-shrink: 0;
+      letter-spacing: 0.2px;
+    }
+
+    /* Fixed Bottom Sticky Bar ("My Rank" - exact game_king standard) */
+    .my-rank-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 400px;
+      height: calc(64px + env(safe-area-inset-bottom));
+      padding: 8px 18px env(safe-area-inset-bottom);
+      background: linear-gradient(180deg, rgba(16, 21, 38, 0.95) 0%, rgba(10, 13, 24, 0.98) 100%);
+      border-top: 1px solid rgba(110, 168, 254, 0.35);
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .my-rank-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .my-rank-badge {
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffd88a;
+      background: rgba(255, 215, 140, 0.15);
+      border: 1px solid rgba(255, 215, 140, 0.4);
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .my-avatar-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 215, 140, 0.8);
+      background: #17203b;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .my-avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .my-avatar-box .fallback-letter {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffd88a;
+    }
+
+    .my-name-box {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .my-name-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .my-rank-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .my-rank-right {
+      text-align: right;
+      flex-shrink: 0;
+      margin-left: 10px;
+    }
+
+    .my-score-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(92, 225, 230, 0.7);
+    }
+
+    .my-score-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Rule Modal */
+    .rule-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .rule-modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .rule-modal-card {
+      background: linear-gradient(180deg, #12162a 0%, #0a0d1b 100%);
+      border: 1px solid rgba(130, 180, 255, 0.4);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(80, 150, 255, 0.25);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 340px;
+      padding: 24px 20px;
+      color: #e5edff;
+      position: relative;
+    }
+
+    .rule-modal-title {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffd88a;
+      text-align: center;
+      margin-bottom: 16px;
+      text-shadow: 0 0 10px rgba(255, 216, 138, 0.5);
+    }
+
+    .rule-modal-content {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #b0c4de;
+      max-height: 350px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+    }
+
+    .rule-modal-content p {
+      margin-bottom: 12px;
+    }
+
+    .rule-modal-content strong {
+      color: #ffffff;
+    }
+
+    .btn-modal-close {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(90deg, #1b3870 0%, #295aa6 100%);
+      border: 1px solid #6ea8fe;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-modal-close:active {
+      opacity: 0.85;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-screen">
+
+  <!-- Top Sticky Navigation Bar with Viewer Profile -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <h1 class="header-title">Weekly Stars Reward</h1>
+    </div>
+
+    <!-- Top Nav User Chip (Figma design spec) -->
+    <div class="header-user-chip" id="headerUserChip">
+      <div class="header-user-avatar">
+        <img id="headerAvatarImg" src="assets/weekly_stars/avatar_1.png" alt="Avatar" />
+        <span class="avatar-fallback" id="headerAvatarFallback" style="display:none;">M</span>
+      </div>
+      <div class="header-user-name" id="headerUserName">â™• ð•¸ð–†ð–‹ð–Žð–† â™•</div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero-section">
+    <img class="hero-bg-img" src="assets/weekly_stars/hero_bg.png" alt="Swan Star Hero" />
+    
+    <div class="hero-logo-box">
+      <div class="hero-logo-title">SWAN STAR</div>
+    </div>
+
+    <button class="btn-rule" id="btnRule">Rule</button>
+  </section>
+
+  <!-- Countdown Timer -->
+  <div class="countdown-section">
+    <div class="countdown-item">
+      <div class="countdown-card">
+        <img class="countdown-card-bg" src="assets/weekly_stars/countdown_box_1.png" alt="Days Frame" />
+        <span class="countdown-val" id="cd-days">4</span>
+      </div>
+      <span class="countdown-label">Days</span>
+    </div>
+
+    <div class="countdown-item">
+      <div class="countdown-card">
+        <img class="countdown-card-bg" src="assets/weekly_stars/countdown_box_2.png" alt="Hours Frame" />
+        <span class="countdown-val" id="cd-hours">12</span>
+      </div>
+      <span class="countdown-label">Hours</span>
+    </div>
+
+    <div class="countdown-item">
+      <div class="countdown-card">
+        <img class="countdown-card-bg" src="assets/weekly_stars/countdown_box_3.png" alt="Minutes Frame" />
+        <span class="countdown-val" id="cd-minutes">34</span>
+      </div>
+      <span class="countdown-label">Minutes</span>
+    </div>
+
+    <div class="countdown-item">
+      <div class="countdown-card">
+        <img class="countdown-card-bg" src="assets/weekly_stars/countdown_box_4.png" alt="Seconds Frame" />
+        <span class="countdown-val" id="cd-seconds">31</span>
+      </div>
+      <span class="countdown-label">Seconds</span>
+    </div>
+  </div>
+
+  <!-- Event View Nav: Week Star / Reward -->
+  <nav class="event-view-nav" aria-label="Event Views">
+    <img class="event-nav-bg" src="assets/weekly_stars/nav_week_star.png" alt="Nav Bar" />
+    <div class="tab-half-btn active" id="tab-week-star">
+      Week Star
+    </div>
+    <div class="tab-half-btn" id="tab-reward">
+      Reward
+    </div>
+  </nav>
+
+  <!-- Ranking Container with Cosmic Arch Frame -->
+  <div class="ranking-container">
+    <img class="arch-frame-bg" src="assets/weekly_stars/ranking_arch_frame.png" alt="Celestial Arch Frame" />
+
+    <div class="ranking-inner-content">
+      <!-- Period Sub-Tabs: This Week / Last Week -->
+      <div class="period-tabs">
+        <button class="period-btn active" id="btn-this-week" data-period="this_week">This Week</button>
+        <button class="period-btn" id="btn-last-week" data-period="last_week">Last Week</button>
+      </div>
+
+      <!-- Top 3 Rewards Row -->
+      <div class="rewards-row">
+        <div class="reward-card" onclick="openRuleModal()">
+          <img src="assets/weekly_stars/reward_card_1.png" alt="500 Skewer Gift" />
+        </div>
+        <div class="reward-card" onclick="openRuleModal()">
+          <img src="assets/weekly_stars/reward_card_2.png" alt="100000 Ship Frame" />
+        </div>
+        <div class="reward-card" onclick="openRuleModal()">
+          <img src="assets/weekly_stars/reward_card_3.png" alt="1000000 Cosmic Orb" />
+        </div>
+      </div>
+
+      <!-- Leaderboard Ranking List -->
+      <div class="ranking-list" id="ranking-list">
+        <!-- Rendered dynamically by JavaScript with initial fallback -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Bar: My Rank (Figma design spec) -->
+  <div class="my-rank-bottom-bar">
+    <div class="my-rank-left">
+      <div class="my-rank-badge" id="myRankBadge">Rank 1</div>
+      <div class="my-avatar-box">
+        <img id="myAvatarImg" src="assets/weekly_stars/avatar_1.png" alt="My Avatar" />
+        <span class="fallback-letter" id="myAvatarFallback" style="display:none;">M</span>
+      </div>
+      <div class="my-name-box">
+        <div class="my-name-text" id="myNameText">â™• ð•¸ð–†ð–‹ð–Žð–† â™•</div>
+        <div class="my-rank-desc">Weekly Star Points</div>
+      </div>
+    </div>
+    <div class="my-rank-right">
+      <div class="my-score-text" id="myScoreText">60.15M</div>
+      <div class="my-score-label">Points</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Rule Modal -->
+<div class="rule-modal-backdrop" id="ruleModal" onclick="closeRuleModal(event)">
+  <div class="rule-modal-card">
+    <div class="rule-modal-title">Weekly Stars Rules</div>
+    <div class="rule-modal-content">
+      <p><strong>1. Event Schedule:</strong><br>The Weekly Stars event starts every Monday at 00:00:00 and concludes on Sunday at 23:59:59 (GMT+5).</p>
+      <p><strong>2. Scoring:</strong><br>Points are calculated from gifts sent and received in voice rooms. 1 Diamond = 1 Star Point.</p>
+      <p><strong>3. Rewards:</strong><br>
+        â€¢ <strong>Top 1:</strong> 500 Special Gift + Astrolabe Luxury Avatar Frame + 1,000,000 Gold Coins.<br>
+        â€¢ <strong>Top 2:</strong> 100,000 Gold Coins + Celestial Silver Badge.<br>
+        â€¢ <strong>Top 3:</strong> 50,000 Gold Coins + Bronze Star Badge.<br>
+        â€¢ <strong>Top 4-10:</strong> Weekly Star Badge for 7 days.
+      </p>
+      <p><strong>4. Fair Play:</strong><br>Any fraudulent activity, fake accounts, or illicit points generation will lead to disqualification and forfeiture of rewards.</p>
+    </div>
+    <button class="btn-modal-close" onclick="closeRuleModal()">Got it</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  let currentPeriod = 'this_week';
+  let countdownTarget = nextSundayMidnight();
+
+  function nextSundayMidnight() {
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0 is Sunday
+    const daysUntilSunday = (7 - dayOfWeek) % 7;
+    const target = new Date(now);
+    target.setDate(now.getDate() + daysUntilSunday);
+    target.setHours(23, 59, 59, 999);
+    return target;
+  }
+
+  function updateCountdown() {
+    const now = new Date();
+    const diff = Math.max(0, countdownTarget.getTime() - now.getTime());
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / 1000 / 60) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    document.getElementById('cd-days').textContent = days;
+    document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+  }
+
+  setInterval(updateCountdown, 1000);
+  updateCountdown();
+
+  // Flutter Back Navigation Handler (exact game king standard)
+  const btnBack = document.getElementById('btnBack');
+  if (btnBack) {
+    btnBack.addEventListener('click', () => {
+      try {
+        if (window.flutter_inappwebview && window.flutter_inappwebview.callHandler) {
+          window.flutter_inappwebview.callHandler('closeWebView');
+          return;
+        }
+      } catch (e) {}
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.close();
+      }
+    });
+  }
+
+  // Tab switching
+  const tabWeekStar = document.getElementById('tab-week-star');
+  const tabReward = document.getElementById('tab-reward');
+  if (tabWeekStar && tabReward) {
+    tabWeekStar.addEventListener('click', () => {
+      tabWeekStar.classList.add('active');
+      tabReward.classList.remove('active');
+    });
+    tabReward.addEventListener('click', () => {
+      tabReward.classList.add('active');
+      tabWeekStar.classList.remove('active');
+      openRuleModal();
+    });
+  }
+
+  // Figma design dataset for This Week
+  const figmaDefaultsThisWeek = [
+    { rank: 1, name: 'â™• ð•¸ð–†ð–‹ð–Žð–† â™•', score: '60.15M', avatar: 'assets/weekly_stars/avatar_1.png', badge: 'assets/weekly_stars/badge_rank_1.png', card_img: 'assets/weekly_stars/rank_row_1.png', flag: 'assets/weekly_stars/flag_pk.png' },
+    { rank: 2, name: 'FEELðŸ”¥', score: '32.43M', avatar: 'assets/weekly_stars/avatar_2.png', badge: 'assets/weekly_stars/badge_rank_2.png', card_img: 'assets/weekly_stars/rank_row_2.png', flag: 'assets/weekly_stars/flag_pk.png' },
+    { rank: 3, name: 'MAFIA â™¥', score: '11.1M', avatar: 'assets/weekly_stars/avatar_3.png', badge: 'assets/weekly_stars/badge_rank_3.png', card_img: 'assets/weekly_stars/rank_row_3.png', flag: 'assets/weekly_stars/flag_pk.png' },
+    { rank: 4, name: 'SMOOKE...', score: '5.22M', avatar: 'assets/weekly_stars/avatar_4.png', badge: null, card_img: 'assets/weekly_stars/rank_row_4.png', flag: 'assets/weekly_stars/flag_pk.png' },
+    { rank: 5, name: 'Mishu', score: '2.71M', avatar: 'assets/weekly_stars/avatar_5.png', badge: null, card_img: 'assets/weekly_stars/rank_row_5.png', flag: 'assets/weekly_stars/flag_pk.png' },
+    { rank: 6, name: 'ðŸ‡µðŸ‡° CHAUD...', score: '1.82M', avatar: 'assets/weekly_stars/avatar_6.png', badge: null, card_img: 'assets/weekly_stars/rank_row_6.png', flag: 'assets/weekly_stars/flag_pk.png' }
+  ];
+
+  // Figma design dataset for Last Week
+  const figmaDefaultsLastWeek = [
+    { rank: 1, name: 'FEELðŸ”¥', score: '78.20M', avatar: 'assets/weekly_stars/avatar_2.png', badge: 'assets/weekly_stars/badge_rank_1.png', card_img: 'assets/weekly_stars/rank_row_1.png', flag: 'assets/weekly_stars/flag_pk.png' },
+    { rank: 2, name: 'â™• ð•¸ð–†ð–‹ð–Žð–† â™•', score: '55.40M', avatar: 'assets/weekly_stars/avatar_1.png', badge: 'assets/weekly_stars/badge_rank_2.png', card_img: 'assets/weekly_stars/rank_row_2.png', flag: 'assets/weekly_stars/flag_pk.png' },
+    { rank: 3, name: 'SMOOKE...', score: '18.90M', avatar: 'assets/weekly_stars/avatar_4.png', badge: 'assets/weekly_stars/badge_rank_3.png', card_img: 'assets/weekly_stars/rank_row_3.png', flag: 'assets/weekly_stars/flag_pk.png' },
+    { rank: 4, name: 'MAFIA â™¥', score: '9.35M', avatar: 'assets/weekly_stars/avatar_3.png', badge: null, card_img: 'assets/weekly_stars/rank_row_4.png', flag: 'assets/weekly_stars/flag_pk.png' },
+    { rank: 5, name: 'ðŸ‡µðŸ‡° CHAUD...', score: '4.60M', avatar: 'assets/weekly_stars/avatar_6.png', badge: null, card_img: 'assets/weekly_stars/rank_row_5.png', flag: 'assets/weekly_stars/flag_pk.png' },
+    { rank: 6, name: 'Mishu', score: '3.10M', avatar: 'assets/weekly_stars/avatar_5.png', badge: null, card_img: 'assets/weekly_stars/rank_row_6.png', flag: 'assets/weekly_stars/flag_pk.png' }
+  ];
+
+  // Period Tabs (This Week vs Last Week)
+  const btnThisWeek = document.getElementById('btn-this-week');
+  const btnLastWeek = document.getElementById('btn-last-week');
+  if (btnThisWeek && btnLastWeek) {
+    btnThisWeek.addEventListener('click', () => {
+      if (currentPeriod === 'this_week') return;
+      currentPeriod = 'this_week';
+      btnThisWeek.classList.add('active');
+      btnLastWeek.classList.remove('active');
+      renderWinners(figmaDefaultsThisWeek);
+    });
+    btnLastWeek.addEventListener('click', () => {
+      if (currentPeriod === 'last_week') return;
+      currentPeriod = 'last_week';
+      btnLastWeek.classList.add('active');
+      btnThisWeek.classList.remove('active');
+      renderWinners(figmaDefaultsLastWeek);
+    });
+  }
+
+  // Rule Modal
+  const btnRule = document.getElementById('btnRule');
+  const ruleModal = document.getElementById('ruleModal');
+  window.openRuleModal = function() {
+    ruleModal.classList.add('open');
+  };
+  window.closeRuleModal = function(e) {
+    if (!e || e.target.id === 'ruleModal' || e.target.classList.contains('btn-modal-close')) {
+      ruleModal.classList.remove('open');
+    }
+  };
+  if (btnRule) btnRule.addEventListener('click', openRuleModal);
+
+  function renderWinners(items) {
+    const list = document.getElementById('ranking-list');
+    list.innerHTML = '';
+    const data = (items && items.length > 0) ? items : figmaDefaultsThisWeek;
+
+    data.forEach((item, index) => {
+      const rank = item.rank || (index + 1);
+      const name = item.name || 'User';
+      const score = item.score || '0';
+      const avatar = item.profile_url || item.avatar || 'assets/weekly_stars/avatar_4.png';
+      const flag = item.country === 'PK' ? 'assets/weekly_stars/flag_pk.png' : 'assets/weekly_stars/flag_pk.png';
+      
+      let cardImg = 'assets/weekly_stars/rank_row_4.png';
+      if (rank === 1) {
+        cardImg = 'assets/weekly_stars/rank_row_1.png';
+      } else if (rank === 2) {
+        cardImg = 'assets/weekly_stars/rank_row_2.png';
+      } else if (rank === 3) {
+        cardImg = 'assets/weekly_stars/rank_row_3.png';
+      } else if (rank === 5) {
+        cardImg = 'assets/weekly_stars/rank_row_5.png';
+      } else if (rank === 6) {
+        cardImg = 'assets/weekly_stars/rank_row_6.png';
+      }
+
+      const row = document.createElement('article');
+      row.className = 'rank-row-item';
+      row.innerHTML = `
+        <img class="rank-row-bg" src="${cardImg}" alt="Rank ${rank} Card" />
+        <div class="rank-row-body">
+          <div class="rank-badge-col"></div>
+          <div class="avatar-wrapper">
+            <img class="user-avatar" src="${avatar}" alt="${name}" onerror="this.src='assets/weekly_stars/avatar_4.png'" />
+            <img class="user-flag" src="${flag}" alt="PK" />
+          </div>
+          <div class="user-name-col">${name}</div>
+          <div class="user-score-col">${score}</div>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  // Initial render (pure frontend)
+  renderWinners(figmaDefaultsThisWeek);
+})();
+</script>
+
+</body>
+</html>

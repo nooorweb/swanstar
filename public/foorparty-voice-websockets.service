@@ -1,0 +1,20 @@
+[Unit]
+Description=Foorparty Voice WebSocket watchdog (all realtime workers)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/www/foorparty-voice/public
+Environment=FOORPARTY_WS_MANAGED_BY_SYSTEMD=1
+ExecStart=/bin/bash /var/www/foorparty-voice/public/run_websockets_foorparty.sh
+Restart=always
+RestartSec=2
+TimeoutStopSec=30
+KillMode=mixed
+StandardOutput=append:/var/www/foorparty-voice/public/logs/foorparty-websockets-service.log
+StandardError=append:/var/www/foorparty-voice/public/logs/foorparty-websockets-service.log
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,25 @@
+[Unit]
+Description=Swan Star WebSocket watchdog (all realtime workers)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/www/swanstar/public
+Environment=SWANSTAR_WS_MANAGED_BY_SYSTEMD=1
+Environment=APP_CODE=swanstar
+Environment=APP_BASE_URL=https://swanstarvoice.online/
+ExecStart=/bin/bash /var/www/swanstar/public/run_websockets.sh
+Restart=always
+RestartSec=1
+TimeoutStopSec=20
+KillMode=mixed
+LimitNOFILE=65535
+LimitNPROC=infinity
+OOMPolicy=continue
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

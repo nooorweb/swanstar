@@ -1,0 +1,381 @@
+<?php
+/**
+ * ADMIN USER BALANCE API - FIXED VERSION
+ * Get and manage user coins balance (gold and diamond coins)
+ * Endpoint: admin_user_balance.php
+ * Method: GET/POST
+ * Parameters: user_id, [action, gold_coins, diamond_coins, operation]
+ * 
+ */
+
+include 'config.php';
+header('Content-Type: application/json');
+
+/**
+ * Wallet section: role=admin, or permission_key wallet / user_management.
+ */
+function admin_can_manage_wallet(mysqli $conn): bool
+{
+    if (empty($_SESSION['user_id'])) {
+        return false;
+    }
+    $admin_id = (int) $_SESSION['user_id'];
+
+    $role = $_SESSION['role'] ?? '';
+    if ($role === '') {
+        $r = $conn->query('SELECT role FROM admins WHERE id = ' . $admin_id . ' LIMIT 1');
+        if ($r && ($row = $r->fetch_assoc())) {
+            $role = $row['role'] ?? '';
+        }
+    }
+    if (strtolower(trim((string) $role)) === 'admin') {
+        return true;
+    }
+
+    $stmt = $conn->prepare(
+        "SELECT 1 FROM admin_permissions
+         WHERE admin_id = ? AND permission_key IN ('wallet', 'user_management')
+         LIMIT 1"
+    );
+    if (!$stmt) {
+        return false;
+    }
+    $stmt->bind_param('i', $admin_id);
+    $stmt->execute();
+    $ok = $stmt->get_result()->num_rows > 0;
+    $stmt->close();
+    return $ok;
+}
+
+/**
+ * Make admin_coin_transactions compatible across old/new schemas.
+ * Live DBs require amount + action (NOT NULL, no default) — always set them.
+ */
+function ensureAdminCoinTransactionsSchema(mysqli $conn): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+
+    $cols = [];
+    $result = $conn->query('SHOW COLUMNS FROM admin_coin_transactions');
+    if ($result) {
+        while ($row = $result->fetch_assoc()) {
+            $cols[$row['Field']] = true;
+        }
+    } else {
+        $conn->query("
+            CREATE TABLE IF NOT EXISTS admin_coin_transactions (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                admin_id INT NOT NULL,
+                user_id INT NOT NULL,
+                operation VARCHAR(50) NULL,
+                gold_coins DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+                diamond_coins DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+                reason TEXT NULL,
+                coin_type VARCHAR(20) NOT NULL DEFAULT 'gold',
+                amount DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+                action VARCHAR(50) NOT NULL DEFAULT 'adjust',
+                note TEXT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                KEY idx_admin_coin_user (user_id),
+                KEY idx_admin_coin_admin (admin_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ");
+        $done = true;
+        return;
+    }
+
+    $alters = [
+        'operation' => "ALTER TABLE admin_coin_transactions ADD COLUMN operation VARCHAR(50) NULL",
+        'gold_coins' => "ALTER TABLE admin_coin_transactions ADD COLUMN gold_coins DECIMAL(15,2) NOT NULL DEFAULT 0.00",
+        'diamond_coins' => "ALTER TABLE admin_coin_transactions ADD COLUMN diamond_coins DECIMAL(15,2) NOT NULL DEFAULT 0.00",
+        'reason' => "ALTER TABLE admin_coin_transactions ADD COLUMN reason TEXT NULL",
+        'coin_type' => "ALTER TABLE admin_coin_transactions ADD COLUMN coin_type VARCHAR(20) NOT NULL DEFAULT 'gold'",
+        'amount' => "ALTER TABLE admin_coin_transactions ADD COLUMN amount DECIMAL(15,2) NOT NULL DEFAULT 0.00",
+        'action' => "ALTER TABLE admin_coin_transactions ADD COLUMN action VARCHAR(50) NOT NULL DEFAULT 'adjust'",
+        'note' => "ALTER TABLE admin_coin_transactions ADD COLUMN note TEXT NULL",
+    ];
+    foreach ($alters as $col => $sql) {
+        if (!isset($cols[$col])) {
+            @$conn->query($sql);
+        }
+    }
+
+    @$conn->query("ALTER TABLE admin_coin_transactions MODIFY amount DECIMAL(15,2) NOT NULL DEFAULT 0.00");
+    @$conn->query("ALTER TABLE admin_coin_transactions MODIFY action VARCHAR(50) NOT NULL DEFAULT 'adjust'");
+    @$conn->query("ALTER TABLE admin_coin_transactions MODIFY coin_type VARCHAR(20) NOT NULL DEFAULT 'gold'");
+
+    $done = true;
+}
+
+function recordAdminCoinTransaction(
+    mysqli $conn,
+    int $admin_id,
+    int $user_id,
+    string $operation,
+    float $gold_coins,
+    float $diamond_coins,
+    string $reason
+): void {
+    ensureAdminCoinTransactionsSchema($conn);
+
+    $amount = abs($gold_coins) + abs($diamond_coins);
+    if (abs($diamond_coins) > 0 && abs($gold_coins) <= 0) {
+        $coin_type = 'diamond';
+    } elseif (abs($gold_coins) > 0 && abs($diamond_coins) > 0) {
+        $coin_type = 'both';
+    } else {
+        $coin_type = 'gold';
+    }
+    $action = $operation !== '' ? $operation : 'adjust';
+    $note = $reason;
+
+    $stmt = $conn->prepare('
+        INSERT INTO admin_coin_transactions
+            (admin_id, user_id, operation, gold_coins, diamond_coins, reason, coin_type, amount, action, note)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ');
+    if (!$stmt) {
+        throw new Exception('Failed to prepare admin coin transaction: ' . $conn->error);
+    }
+    $stmt->bind_param(
+        'iisddssdss',
+        $admin_id,
+        $user_id,
+        $operation,
+        $gold_coins,
+        $diamond_coins,
+        $reason,
+        $coin_type,
+        $amount,
+        $action,
+        $note
+    );
+    if (!$stmt->execute()) {
+        throw new Exception('Failed to record admin coin transaction: ' . $stmt->error);
+    }
+    $stmt->close();
+}
+
+// ✅ Input validation
+$user_id = isset($_REQUEST['user_id']) ? intval($_REQUEST['user_id']) : 0;
+$action = $_REQUEST['action'] ?? 'get'; // 'get', 'update', 'add', 'deduct'
+
+// ✅ Validate user_id
+if ($user_id <= 0) {
+    echo json_encode([
+        "status" => "error", 
+        "message" => "Valid user_id is required"
+    ]);
+    exit;
+}
+
+try {
+    // ✅ Check if user exists
+    $user_check = $conn->prepare("SELECT id FROM users WHERE id = ?");
+    $user_check->bind_param("i", $user_id);
+    $user_check->execute();
+    
+    if ($user_check->get_result()->num_rows === 0) {
+        echo json_encode([
+            "status" => "error", 
+            "message" => "User not found"
+        ]);
+        exit;
+    }
+
+    if (!admin_can_access_user($conn, $user_id)) {
+        deny_admin_country_access();
+    }
+    
+    // ✅ Ensure user_coins record exists (BEFORE any action)
+    $ensure_coins = $conn->prepare("
+        INSERT IGNORE INTO user_coins (user_id, gold_coins, diamond_coins) 
+        VALUES (?, 0.00, 0.00)
+    ");
+    $ensure_coins->bind_param("i", $user_id);
+    $ensure_coins->execute();
+    
+    if ($action === 'get') {
+        // ✅ GET USER BALANCE
+        $balance_stmt = $conn->prepare("
+            SELECT * FROM user_coins WHERE user_id = ?
+        ");
+        $balance_stmt->bind_param("i", $user_id);
+        $balance_stmt->execute();
+        $balance_result = $balance_stmt->get_result();
+        
+        if ($balance_result->num_rows === 0) {
+            // Create record if it doesn't exist
+            $create_stmt = $conn->prepare("
+                INSERT INTO user_coins (user_id, gold_coins, diamond_coins) 
+                VALUES (?, 0.00, 0.00)
+            ");
+            $create_stmt->bind_param("i", $user_id);
+            $create_stmt->execute();
+            
+            $balance_data = [
+                'user_id' => $user_id,
+                'gold_coins' => '0.00',
+                'diamond_coins' => '0.00'
+            ];
+        } else {
+            $balance_data = $balance_result->fetch_assoc();
+        }
+        
+        echo json_encode([
+            "status" => "success",
+            "message" => "User balance retrieved successfully",
+            "data" => $balance_data
+        ]);
+        
+    } elseif (in_array($action, ['update', 'add', 'deduct'])) {
+        // ✅ Permission gate: wallet is a separate section
+        if (!admin_can_manage_wallet($conn)) {
+            http_response_code(403);
+            echo json_encode([
+                "status" => "error",
+                "code" => "no_wallet_permission",
+                "message" => "You do not have permission to manage wallet balance. Please contact the app owner."
+            ]);
+            exit;
+        }
+
+        // ✅ UPDATE/ADD/DEDUCT USER BALANCE
+        $gold_coins = isset($_POST['gold_coins']) ? floatval($_POST['gold_coins']) : 0;
+        $diamond_coins = isset($_POST['diamond_coins']) ? floatval($_POST['diamond_coins']) : 0;
+        $admin_id = isset($_POST['admin_id']) ? intval($_POST['admin_id']) : 0;
+        $reason = $_POST['reason'] ?? 'Admin adjustment';
+        
+        if ($gold_coins < 0 || $diamond_coins < 0) {
+            echo json_encode([
+                "status" => "error", 
+                "message" => "Coin values cannot be negative"
+            ]);
+            exit;
+        }
+        
+        // ✅ Start transaction
+        $conn->begin_transaction();
+        
+        try {
+            // ✅ Get current balance (with FOR UPDATE to lock the row)
+            $current_stmt = $conn->prepare("SELECT * FROM user_coins WHERE user_id = ? FOR UPDATE");
+            $current_stmt->bind_param("i", $user_id);
+            $current_stmt->execute();
+            $current_result = $current_stmt->get_result();
+            
+            if ($current_result->num_rows === 0) {
+                // Create record if it doesn't exist
+                $create_stmt = $conn->prepare("
+                    INSERT INTO user_coins (user_id, gold_coins, diamond_coins) 
+                    VALUES (?, 0.00, 0.00)
+                ");
+                $create_stmt->bind_param("i", $user_id);
+                $create_stmt->execute();
+                
+                $current_gold = 0.00;
+                $current_diamond = 0.00;
+            } else {
+                $current_data = $current_result->fetch_assoc();
+                $current_gold = floatval($current_data['gold_coins']);
+                $current_diamond = floatval($current_data['diamond_coins']);
+            }
+            
+            // ✅ Calculate new balances based on operation
+            $new_gold = $current_gold;
+            $new_diamond = $current_diamond;
+            
+            switch ($action) {
+                case 'update':
+                    $new_gold = $gold_coins;
+                    $new_diamond = $diamond_coins;
+                    break;
+                    
+                case 'add':
+                    $new_gold += $gold_coins;
+                    $new_diamond += $diamond_coins;
+                    break;
+                    
+                case 'deduct':
+                    $new_gold = max(0, $new_gold - $gold_coins);
+                    $new_diamond = max(0, $new_diamond - $diamond_coins);
+                    break;
+            }
+            
+            // ✅ Update balance
+            $update_stmt = $conn->prepare("
+                UPDATE user_coins 
+                SET gold_coins = ?, diamond_coins = ?, updated_at = NOW() 
+                WHERE user_id = ?
+            ");
+            $update_stmt->bind_param("ddi", $new_gold, $new_diamond, $user_id);
+            
+            if ($update_stmt->execute()) {
+                ensureAdminCoinTransactionsSchema($conn);
+
+                // ✅ Record transaction for audit (amount + action required on live schema)
+                if ($admin_id > 0) {
+                    recordAdminCoinTransaction(
+                        $conn,
+                        $admin_id,
+                        $user_id,
+                        $action,
+                        $gold_coins,
+                        $diamond_coins,
+                        $reason
+                    );
+                }
+
+                // Keep legacy users.* coin columns in sync when present
+                @$conn->query("UPDATE users SET gold_coins = " . floatval($new_gold) . ", diamond_coins = " . floatval($new_diamond) . ", updated_at = NOW() WHERE id = " . intval($user_id));
+                
+                // ✅ Commit transaction
+                $conn->commit();
+                
+                // ✅ Get updated balance
+                $updated_stmt = $conn->prepare("SELECT * FROM user_coins WHERE user_id = ?");
+                $updated_stmt->bind_param("i", $user_id);
+                $updated_stmt->execute();
+                $updated_result = $updated_stmt->get_result();
+                $updated_data = $updated_result->fetch_assoc();
+                
+                echo json_encode([
+                    "status" => "success",
+                    "message" => "User balance updated successfully",
+                    "data" => [
+                        "previous_balance" => [
+                            "gold_coins" => $current_gold,
+                            "diamond_coins" => $current_diamond
+                        ],
+                        "new_balance" => $updated_data,
+                        "changes" => [
+                            "gold_coins" => $new_gold - $current_gold,
+                            "diamond_coins" => $new_diamond - $current_diamond
+                        ]
+                    ]
+                ]);
+            } else {
+                throw new Exception("Failed to update user balance");
+            }
+            
+        } catch (Exception $e) {
+            $conn->rollback();
+            throw $e;
+        }
+    } else {
+        echo json_encode([
+            "status" => "error", 
+            "message" => "Invalid action. Use: get, update, add, or deduct"
+        ]);
+    }
+    
+} catch (Exception $e) {
+    echo json_encode([
+        "status" => "error", 
+        "message" => "Database error: " . $e->getMessage()
+    ]);
+}
+?>

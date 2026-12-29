@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" href="./static/logo5.png">
+
+    <title>Swan Star - Connect & Chat</title>
+
+    <!-- GSAP 动画库 -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- Bootstrap CSS -->
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <meta name="facebook-domain-verification" content="697vy9ogh15kzaw87a6ji4sdubbg8a" />
+
+</head>
+
+<body>
+
+    <!-- 导航栏 -->
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+
+        <div class="container">
+
+            <a class="navbar-brand" href="#">
+
+                <img src="static/logo1.png" alt="Swan Star" height="40">
+
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+
+                <ul class="navbar-nav ms-auto">
+
+                    <li class="nav-item">
+
+                        <a class="nav-link active" href="#home" data-translate="home">Home</a>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <a class="nav-link" href="#features" data-translate="features">Features</a>
+
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#download-app" data-translate="downloadNav">Download</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html" data-translate="about">About</a>
+                    </li>
+
+                    <li class="nav-item dropdown">
+
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-translate="language">
+
+                            Language
+
+                        </a>
+
+                        <ul class="dropdown-menu">
+
+                            <li><a class="dropdown-item" href="#" onclick="changeLanguage('en')">English</a></li>
+
+                            <li><a class="dropdown-item" href="#" onclick="changeLanguage('ar')">عربي</a></li>
+
+                        </ul>
+
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+
+    <!-- 首屏 -->
+
+    <section id="home" class="hero">
+
+        <div class="wave-bg"></div>
+
+        <div class="container">
+
+            <div class="row min-vh-100 align-items-center">
+
+                <div class="col-lg-6 hero-content" data-aos="fade-up">
+
+                    <h1 class="display-4 fw-bold" data-translate="welcome">
+
+                        Connect with the World
+
+                    </h1>
+
+                    <p class="lead" data-translate="subtitle">
+
+                        Experience real-time voice chat like never before
+
+                    </p>
+
+                    <div class="hero-buttons">
+
+                        <a href="#download-app" class="btn btn-primary btn-lg me-2" data-translate="downloadBtnShort">
+                            Download APK
+                        </a>
+                        <a href="#features" class="btn btn-outline-light btn-lg" data-translate="exploreMore">
+
+                            Explore More
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-6 hero-image" data-aos="fade-left">
+
+                    <div class="phone-mockup">
+
+                        <img src="static/image7.png" alt="Swan Star App" class="img-fluid">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="scroll-indicator">
+
+            <div class="mouse">
+
+                <div class="wheel"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- 功能特性 -->
+
+    <section id="features" class="features">
+
+        <div class="container">
+
+            <div class="row g-4">
+
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+
+                            <i class="fas fa-comments"></i>
+
+                        </div>
+
+                        <h3 class="feature-title" data-translate="feature1Title">Voice Chat</h3>
+
+                        <p class="feature-description" data-translate="feature1Desc">
+
+                            Join themed chat rooms and connect with friends globally.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+<!--                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">-->
+
+<!--                    <div class="feature-card">-->
+
+<!--                        <div class="feature-icon">-->
+
+<!--                            <i class="fas fa-gamepad"></i>-->
+
+<!--                        </div>-->
+
+<!--                        <h3 class="feature-title" data-translate="feature2Title">Fun Games</h3>-->
+
+<!--                        <p class="feature-description" data-translate="feature2Desc">-->
+
+<!--                            Enjoy casual games while chatting with friends.-->
+
+<!--                        </p>-->
+
+<!--                    </div>-->
+
+<!--                </div>-->
+
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+
+                            <i class="fas fa-gift"></i>
+
+                        </div>
+
+                        <h3 class="feature-title" data-translate="feature3Title">Virtual Gifts</h3>
+
+                        <p class="feature-description" data-translate="feature3Desc">
+
+                            Send unique virtual gifts and customize your profile.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- 在 features section 后添加 -->
+
+    <section id="showcase" class="showcase">
+
+        <div class="container">
+
+            <h2 class="text-center mb-5" data-translate="showcaseTitle">App Screenshots</h2>
+
+            <div class="row g-4">
+
+                <div class="col-md-4" data-aos="fade-up">
+
+                    <div class="showcase-item">
+
+                        <img src="static/image1.png" alt="Swan Star Screenshot" class="img-fluid">
+
+                        <div class="showcase-content">
+
+                            <h3 data-translate="showcase1Title">Voice Chat Rooms</h3>
+
+                            <p data-translate="showcase1Desc">Join themed chat rooms and connect with friends globally.</p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+
+                    <div class="showcase-item">
+
+                        <img src="static/image3.png" alt="Swan Star Screenshot" class="img-fluid">
+
+                        <div class="showcase-content">
+
+                            <h3 data-translate="showcase3Title">Virtual Gifts</h3>
+
+                            <p data-translate="showcase3Desc">Send unique virtual gifts and customize your profile.</p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4" data-aos="fade-up">
+
+                    <div class="showcase-item">
+
+                        <img src="static/image4.png" alt="Swan Star Screenshot" class="img-fluid">
+
+                        <div class="showcase-content">
+
+                            <h3 data-translate="showcase4Title">CP Ranking</h3>
+
+                            <p data-translate="showcase4Desc">Build sweet relationships and climb the leaderboard.</p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+
+                    <div class="showcase-item">
+
+                        <img src="static/image5.png" alt="Swan Star Screenshot" class="img-fluid">
+
+                        <div class="showcase-content">
+
+                            <h3 data-translate="showcase5Title">Weekly Stars</h3>
+
+                            <p data-translate="showcase5Desc">Compete to become the brightest star of the week.</p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+
+                    <div class="showcase-item">
+
+                        <img src="static/image6.png" alt="Swan Star Screenshot" class="img-fluid">
+
+                        <div class="showcase-content">
+
+                            <h3 data-translate="showcase6Title">Dynamic Space</h3>
+
+                            <p data-translate="showcase6Desc">Share your life stories and connect with friends.</p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- Download APK -->
+    <section id="download-app" class="download-app-section">
+        <div class="container text-center">
+            <div class="download-app-card">
+                <img src="static/logo1.png" alt="Swan Star" class="download-app-logo" height="72">
+                <h2 data-translate="downloadTitle">Download Swan Star</h2>
+                <p class="download-app-sub" data-translate="downloadSubtitle">Get the latest APK — install and start chatting in voice rooms.</p>
+                <div class="download-stats">
+                    <div class="download-stat">
+                        <span class="download-stat-num" id="apkDownloadCount">0</span>
+                        <span class="download-stat-label" data-translate="downloadCountLabel">Total downloads</span>
+                    </div>
+                    <div class="download-stat" id="apkSizeWrap" style="display:none;">
+                        <span class="download-stat-num" id="apkFileSize">—</span>
+                        <span class="download-stat-label" data-translate="downloadSizeLabel">APK size</span>
+                    </div>
+                </div>
+                <a href="#download-app" class="btn btn-download-apk btn-lg is-disabled" id="apkDownloadBtn" aria-disabled="true" data-translate="downloadBtn">
+                    <i class="fas fa-download me-2"></i> Download APK
+                </a>
+                <p class="download-app-hint" id="apkUnavailableMsg" data-translate="downloadSoon">
+                    APK coming soon — admin will upload from Swan Star panel.
+                </p>
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- 页脚 -->
+
+    <footer class="footer">
+
+        <div class="container">
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <h5 data-translate="quickLinks">Quick Links</h5>
+
+                    <ul class="footer-links">
+
+                        <li><a href="policy/UserAgreement.html" data-translate="userAgreement">User Agreement</a></li>
+
+                        <li><a href="policy/PrivacyPolicy.html" data-translate="privacyPolicy">Privacy Policy</a></li>
+
+                    </ul>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <h5 data-translate="contactUs">Contact Us</h5>
+
+                    <ul class="footer-contact">
+
+                        <li><i class="fas fa-envelope"></i> support@swanstarvoice.online</li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+
+                <p>&copy; 2026 Swan Star. All rights reserved.</p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+    <!-- Floating download (always visible) -->
+    <a href="#download-app" class="apk-float-btn is-disabled" id="apkFloatBtn" aria-label="Download Swan Star APK">
+        <i class="fas fa-download"></i>
+        <span data-translate="downloadBtnShort">Download APK</span>
+    </a>
+
+    <!-- Scripts -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="js/main.js"></script>
+    <script src="js/apk-download.js"></script>
+</body>
+
+</html> 

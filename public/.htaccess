@@ -1,0 +1,54 @@
+# Enable Rewrite Engine
+RewriteEngine On
+
+# Pass Authorization Header to PHP
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Set the base directory
+RewriteBase /
+
+# Allow access to existing files and directories
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Room deep link rewrite rule
+RewriteRule ^room/([0-9]+)/?$ /room.php?id=$1 [L,QSA]
+
+# Optional: if you want index.php as default
+DirectoryIndex index.php
+
+# Security: Block access to sensitive files
+<FilesMatch "(env|config|ini|log|bak|sql|gitignore|htaccess)$">
+    Require all denied
+</FilesMatch>
+
+# Enable compression (faster loading)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>
+
+# Enable browser caching (optional performance)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+</IfModule>
+
+# PHP Upload and Post limits
+<IfModule mod_php.c>
+    php_value upload_max_filesize 64M
+    php_value post_max_size 64M
+    php_value memory_limit 256M
+</IfModule>
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 64M
+    php_value post_max_size 64M
+    php_value memory_limit 256M
+</IfModule>
+<IfModule mod_php8.c>
+    php_value upload_max_filesize 64M
+    php_value post_max_size 64M
+    php_value memory_limit 256M
+</IfModule>
+

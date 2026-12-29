@@ -1,0 +1,198 @@
+<?php
+//database connection
+// include  '../../config.php';
+//database connection
+include_once 'config.php';
+session_start();
+
+// If already logged in, redirect
+if (isset($_SESSION['user_id'])) {
+    header("Location: /admin/src");
+    exit();
+}
+
+// Cache disable karo taake back button se page na aaye
+header("Cache-Control: no-cache, no-store, must-revalidate");
+header("Pragma: no-cache");
+header("Expires: 0");
+
+
+// Optionally check remember cookie and auto-login
+function try_remember_login($conn) {
+    if (!empty($_COOKIE['remember'])) {
+        $value = $_COOKIE['remember']; // format: selector:token (base64)
+        [$selector, $token] = explode(':', $value);
+        if (!$selector || !$token) return false;
+
+        $stmt = $conn->prepare("SELECT admin_id, token_hash, expires_at FROM remember_tokens WHERE selector = ?");
+        $stmt->bind_param('s', $selector);
+        $stmt->execute();
+        $res = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if ($res) {
+            if (new DateTime() > new DateTime($res['expires_at'])) {
+                // expired
+                $stmt = $conn->prepare("DELETE FROM remember_tokens WHERE selector = ?");
+                $stmt->bind_param('s', $selector);
+                $stmt->execute();
+                return false;
+            }
+            if (hash_equals($res['token_hash'], hash('sha256', base64_decode($token)))) {
+                // valid, set session
+                session_regenerate_id(true);
+                $_SESSION['user_id'] = $res['admin_id'];
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+if (try_remember_login($conn)) {
+    header("Location: /admin/src");
+    exit();
+}
+?>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --card-width: 360px;
+      --card-radius: 12px;
+    }
+    html,body {
+      height:100%;
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    .bg {
+      background-image: url('assets/bg.jpg'); /* put your background image at assets/bg.jpg */
+      background-size: cover;
+      background-position: center;
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgb(0 0 0 / 66%);
+      mix-blend-mode: normal; /* darken effect */
+      backdrop-filter: blur(3px);
+    }
+    .wrap {
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .card {
+      width:var(--card-width);
+      background: rgba(255,255,255,0.03);
+      border-radius: var(--card-radius);
+      padding: 28px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.06);
+      backdrop-filter: blur(6px);
+      text-align:left;
+    }
+    .card h2 {
+      margin: 0 0 14px 0;
+      font-size:20px;
+      font-weight:600;
+      letter-spacing:0.2px;
+    }
+    label {
+      display:block;
+      font-size:13px;
+      margin-bottom:6px;
+      color: #d7d7d7;
+    }
+    input[type="text"], input[type="password"] {
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.03);
+      color:#fff;
+      margin-bottom:12px;
+      outline:none;
+    }
+    .row {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .remember {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:13px;
+      color:#ccc;
+    }
+    .btn {
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border: none;
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-weight:600;
+      cursor:pointer;
+    }
+    .small {
+      font-size:12px;
+      color:#bdbdbd;
+      margin-top:10px;
+    }
+    .error {
+      color:#ffb3b3;
+      font-size:13px;
+      margin-bottom:10px;
+    }
+    @media (max-width:420px) {
+      .card { width: 92%; padding:20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="overlay"></div>
+
+  <div class="wrap">
+    <div class="card" role="main" aria-labelledby="loginTitle">
+      <h2 id="loginTitle">Admin Login</h2>
+
+      <?php
+      if (!empty($_GET['error'])) {
+          echo '<div class="error">' . htmlspecialchars($_GET['error']) . '</div>';
+      }
+      ?>
+
+      <form method="post" action="process_login.php" autocomplete="off">
+        <label for="username">Username</label>
+        <input id="username" type="text" name="username" required autofocus>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" required>
+
+        <div class="row" style="margin-top:8px;">
+            <label class="remember">
+                <input type="checkbox" name="remember" value="1">Remember me
+            </label>
+        </div>
+          
+          <button type="submit" class="btn">Login</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
