@@ -39,7 +39,7 @@ This repository is the standalone **Swan Star** backend (cloned from BigStar arc
 | `public/shaheen_api_full_schema.sql` | Base schema imported into `swanstar_api` (plus 37-step migration sequence in `NEW_APP_SETUP.md`) |
 | `server/` | Game provider integrations (`fahswe`, `hiveplay`, `leadercc`, `wavegames`) and `livekit-music-bot` |
 | `realtime-gateway/` | Additive Node.js realtime gateway |
-| `ops/` | Scheduled cron definitions |
+| `ops/` | Scheduled cron definitions (`swanstar.cron`, `swanstar-weekly-rewards.cron`, `swanstar-customer-service-reminders.cron`), `systemd/livekit-server.service`, `nginx/livekit-swanstar.conf`, and `livekit.yaml.example` |
 | `deploy/credentials.local.txt` | Gitignored local copy of server, DB, LiveKit, and Admin credentials |
 
 ## Production Server
@@ -122,9 +122,19 @@ powershell -NoProfile -File scripts/db.ps1 "SELECT COUNT(*) FROM users;"
 php -l public/example.php
 powershell -NoProfile -File scripts/deploy.ps1 -Files "public/example.php"
 
+# Local Graphify codebase search (run before broad file greps)
+powershell -NoProfile -File scripts/graphify.ps1 query "<question>" --budget 1200
+
 # Live QA health check
 powershell -NoProfile -File scripts/qa_check.ps1
 ```
+
+### AI Context & Agent Setup
+
+- **Agent Profile & Rules:** [AGENTS.md](AGENTS.md) and [GEMINI.md](GEMINI.md) (project topology, Graphify-first exploration, safe WebSocket restarts, and wallet invariants).
+- **Server & Schema Context:** [SERVER_CONTEXT.md](SERVER_CONTEXT.md), [db_schema_snapshot.md](db_schema_snapshot.md), and [CURRENT_TASK.md](CURRENT_TASK.md).
+- **Backend Skill & References:** [.agents/skills/swanstar-backend/SKILL.md](.agents/skills/swanstar-backend/SKILL.md).
+- **Ponytail Default:** Follow `~/.gemini/config/skills/ponytail/SKILL.md` on every coding task (YAGNI, reuse existing helpers, smallest safe diff).
 
 ## Architecture, Safety & Security Invariants
 

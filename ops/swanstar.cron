@@ -1,0 +1,11 @@
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+*/5 * * * * www-data /usr/bin/php8.3 /var/www/swanstar/public/cron_withdrawal_expire.php >/dev/null 2>&1
+* * * * * www-data /usr/bin/php8.3 /var/www/swanstar/public/private_red_envelope_cron.php >/dev/null 2>&1
+*/10 * * * * www-data /usr/bin/php8.3 /var/www/swanstar/public/auto_expire_themes.php >/dev/null 2>&1
+5 0 * * * www-data /usr/bin/php8.3 /var/www/swanstar/public/cron_ranking_daily_prizes.php >/dev/null 2>&1
+0 0 * * 1 www-data /usr/bin/php8.3 /var/www/swanstar/public/cron_room_trophy_reset_all.php >/dev/null 2>&1
+10 * * * * www-data /usr/bin/php8.3 /var/www/swanstar/public/cron_weekly_stars.php >/dev/null 2>&1
+0 * * * * root /usr/bin/flock -n /var/lock/swanstar-weekly-rewards.lock /usr/bin/php8.3 /var/www/swanstar/public/cron_weekly_system.php >> /var/log/swanstar_weekly_rewards.log 2>&1
+*/15 * * * * www-data /usr/bin/php8.3 /var/www/swanstar/public/cron_play_voided_purchases.php >/dev/null 2>&1
+* * * * * root /usr/bin/flock -n /var/lock/swanstar-cs-reminders.lock /usr/bin/php8.3 /var/www/swanstar/public/cron_customer_service_reminders.php >/dev/null 2>&1

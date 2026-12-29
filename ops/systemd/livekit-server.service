@@ -1,0 +1,13 @@
+[Unit]
+Description=Swan Star LiveKit Server
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/livekit-server --config /etc/livekit.yaml
+Restart=always
+RestartSec=2
+LimitNOFILE=500000
+
+[Install]
+WantedBy=multi-user.target
