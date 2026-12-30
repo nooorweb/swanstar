@@ -154,8 +154,9 @@ try {
     family_test_assert(family_test_endpoint(999)['data']['is_family'] === 0, 'Unknown profile cannot inherit signed-in family');
     family_test_assert(family_test_endpoint(0)['status'] === 'error', 'Missing/zero user ID rejected');
     $pending = family_test_endpoint(6)['data'];
-    family_test_assert($pending['is_family'] === 0 && $pending['members'] === []
-        && $pending['pending_family']['family_code'] === 'PEND1', 'Pending family remains private from approved banner');
+    family_test_assert($pending['is_family'] === 1 && $pending['family']['family_id'] === 'PEND1'
+        && $pending['family']['approval_status'] === 'approved'
+        && $pending['pending_family'] === null, 'Pending family is auto-approved and returned as membership');
 
     $conn->query("INSERT INTO family_levels (level_number,name,min_coins,max_coins) VALUES (2,'Silver',0,1000)");
     family_test_assert(family_test_endpoint(3)['data']['family']['level']['name'] === 'Silver', 'Configured progression takes precedence');

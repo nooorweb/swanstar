@@ -23,8 +23,49 @@ function family_index_exists(mysqli $conn, string $table, string $indexName): bo
     return $result instanceof mysqli_result && $result->num_rows > 0;
 }
 
+function family_auto_approve_pending(mysqli $conn): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+
+    try {
+        // Leaders of pending families must be members before the family goes live.
+        $conn->query("
+            INSERT IGNORE INTO family_members (family_id, user_id, role)
+            SELECT family_id, leader_id, 'leader'
+            FROM families
+            WHERE approval_status = 'pending' AND leader_id > 0
+        ");
+        $conn->query("
+            UPDATE families
+            SET approval_status = 'approved',
+                approved_at = COALESCE(approved_at, NOW()),
+                rejected_at = NULL,
+                rejected_by = NULL,
+                rejection_reason = NULL,
+                updated_at = NOW()
+            WHERE approval_status = 'pending'
+        ");
+        if (family_column_exists($conn, 'users', 'is_family')) {
+            $conn->query("
+                UPDATE users u
+                INNER JOIN family_members fm ON fm.user_id = u.id
+                INNER JOIN families f ON f.family_id = fm.family_id
+                SET u.is_family = 1
+                WHERE f.approval_status = 'approved'
+            ");
+        }
+        $done = true;
+    } catch (Throwable $e) {
+        error_log('family_auto_approve_pending: ' . $e->getMessage());
+    }
+}
+
 function family_ensure_schema(mysqli $conn): void
 {
+    family_auto_approve_pending($conn);
     return; // Bypass dynamic schema updates in production
     $conn->query("
         CREATE TABLE IF NOT EXISTS families (

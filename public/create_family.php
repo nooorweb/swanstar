@@ -1,9 +1,9 @@
 <?php
 /**
  * CREATE FAMILY API
- * User creates a family request. Admin must approve it before the family is live.
+ * User creates a family that goes live immediately. No admin approval wait.
  * Parameters: logo, name, description, user_id
- * Deducts admin-configured gold coins on creation request
+ * Deducts admin-configured gold coins on creation
  */
 
 include 'config.php';
@@ -148,7 +148,8 @@ try {
             throw new Exception("User already leads an approved family");
         }
         if ($status === 'pending') {
-            throw new Exception("Your family creation request is still pending admin approval");
+            family_auto_approve_pending($conn);
+            throw new Exception("User already leads an approved family");
         }
 
         $oldFamilyId = (int) ($existingFamily['id'] ?? 0);
@@ -218,7 +219,7 @@ try {
             INSERT INTO families (
                 family_id, leader_id, name, logo, level, description, deducted_coins,
                 approval_status, approved_at, approved_by, rejected_at, rejected_by, rejection_reason
-            ) VALUES (?, ?, ?, ?, 0, ?, ?, 'pending', NULL, NULL, NULL, NULL, NULL)
+            ) VALUES (?, ?, ?, ?, 0, ?, ?, 'approved', NOW(), NULL, NULL, NULL, NULL)
         ");
         $create_family->bind_param("sisssd", $family_id, $user_id, $name, $logo, $description, $required_coins);
     } else {
@@ -226,7 +227,7 @@ try {
             INSERT INTO families (
                 family_id, leader_id, name, logo, level, description, deducted_coins,
                 approval_status, approved_at, approved_by, rejected_at, rejected_by, rejection_reason
-            ) VALUES (?, ?, ?, NULL, 0, ?, ?, 'pending', NULL, NULL, NULL, NULL, NULL)
+            ) VALUES (?, ?, ?, NULL, 0, ?, ?, 'approved', NOW(), NULL, NULL, NULL, NULL)
         ");
         $create_family->bind_param("sissd", $family_id, $user_id, $name, $description, $required_coins);
     }
@@ -241,6 +242,11 @@ try {
     $add_leader->bind_param("si", $family_id, $user_id);
     $add_leader->execute();
     $add_leader->close();
+
+    $flag_leader = $conn->prepare("UPDATE users SET is_family = 1 WHERE id = ?");
+    $flag_leader->bind_param("i", $user_id);
+    $flag_leader->execute();
+    $flag_leader->close();
 
     $conn->commit();
 
@@ -258,7 +264,7 @@ try {
 
     echo json_encode([
         'status' => 'success',
-        'message' => 'Family request created successfully. It is now waiting for admin approval.',
+        'message' => 'Family created successfully.',
         'data' => [
             'family' => family_build_response($conn, $family, $user_id),
             'coins_deducted' => $required_coins,
