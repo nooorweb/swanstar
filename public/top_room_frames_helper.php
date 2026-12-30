@@ -487,11 +487,14 @@ if (!function_exists('top_room_frames_validate_file')) {
             }
         }
 
-        if ($width !== $height) {
-            return ['ok' => false, 'message' => 'Frame must be square 1:1. This file is ' . $width . '×' . $height . '.'];
+        if ($width < 64 || $height < 64 || $width > 2048 || $height > 2048) {
+            return ['ok' => false, 'message' => 'Frame dimensions must be between 64 and 2048 px. This file is ' . $width . '×' . $height . '.'];
         }
-        if ($width < 384 || $width > 768) {
-            return ['ok' => false, 'message' => 'Frame must be 384–768 px square (512×512 recommended). This file is ' . $width . '×' . $height . '.'];
+        if ($width !== $height) {
+            $warnings[] = 'Frame is non-square (' . $width . '×' . $height . ').';
+        }
+        if ($width < 384 || $width > 768 || $height < 384 || $height > 768) {
+            $warnings[] = 'Recommended size is 384–768 px (this file is ' . $width . '×' . $height . ').';
         }
 
         $limit = $animated ? 1048576 : 307200;
