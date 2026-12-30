@@ -397,3 +397,36 @@ if (!function_exists('admin_country_filter')) {
         return $country;
     }
 }
+
+if (!function_exists('admin_can_access_user')) {
+    /**
+     * Checks whether the current admin session can access $userId under country scope.
+     * Returns true for God Admin (role=admin) or Global scope.
+     */
+    function admin_can_access_user(mysqli $conn, int $userId): bool
+    {
+        if ($userId <= 0) {
+            return false;
+        }
+        $country = admin_country_filter($conn);
+        if ($country === null) {
+            return true;
+        }
+        $stmt = $conn->prepare('SELECT id FROM users WHERE id = ? AND country = ? LIMIT 1');
+        if (!$stmt) {
+            return false;
+        }
+        $stmt->bind_param('is', $userId, $country);
+        $stmt->execute();
+        $ok = $stmt->get_result()->num_rows > 0;
+        $stmt->close();
+        return $ok;
+    }
+}
+
+if (!function_exists('deny_admin_country_access')) {
+    function deny_admin_country_access(string $message = 'Access denied for this country'): void
+    {
+        admin_staff_deny($message, 403);
+    }
+}
