@@ -327,6 +327,8 @@ if (!function_exists('app_format_room_search_item')) {
         if (function_exists('attachRoomChatMuteToPayload')) {
             $item = attachRoomChatMuteToPayload($item, $conn, $roomId);
         }
+        require_once __DIR__ . '/room_headwear_helper.php';
+        $item = room_headwear_attach_to_room($conn, $item);
         return room_attach_host_key($item);
     }
 }

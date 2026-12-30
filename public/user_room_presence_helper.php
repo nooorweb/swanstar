@@ -126,7 +126,7 @@ if (!function_exists('user_room_presence_fetch_room')) {
         if ($country !== '' && function_exists('room_country_to_flag')) {
             $flag = (string) room_country_to_flag($country);
         }
-        return [
+        $payload = [
             'room_id' => (int) $row['id'],
             'room_name' => (string) ($row['name'] ?? ''),
             'room_profile' => user_room_presence_absolutize($row['room_profile'] ?? ''),
@@ -135,6 +135,13 @@ if (!function_exists('user_room_presence_fetch_room')) {
             'country_flag' => $flag,
             'country' => $country,
         ];
+        if (is_file(__DIR__ . '/room_headwear_helper.php')) {
+            require_once __DIR__ . '/room_headwear_helper.php';
+            $payload = room_headwear_attach_to_room($conn, $payload);
+        } else {
+            $payload['room_headwear'] = null;
+        }
+        return $payload;
     }
 }
 

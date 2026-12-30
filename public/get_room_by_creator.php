@@ -190,6 +190,9 @@ try {
     if (function_exists('attachRoomChatMuteToPayload')) {
         $formatted_room = attachRoomChatMuteToPayload($formatted_room, $conn, (int) $room['id']);
     }
+    require_once __DIR__ . '/room_headwear_helper.php';
+    $formatted_room['creator_id'] = intval($room['creator_id']);
+    $formatted_room = room_headwear_attach_to_room($conn, $formatted_room);
     
     // Return success response
     echo json_encode([

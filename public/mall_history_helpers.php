@@ -229,9 +229,26 @@ if (!function_exists('mall_history_delete')) {
 
             $backpackId = (int) ($row['backpack_id'] ?? 0);
             if ($backpackId > 0) {
+                $ownerStmt = $conn->prepare('SELECT user_id, item_id FROM backpack WHERE id = ? LIMIT 1');
+                $ownerStmt->bind_param('i', $backpackId);
+                $ownerStmt->execute();
+                $owned = $ownerStmt->get_result()->fetch_assoc();
+                $ownerStmt->close();
+                $slotBackpackId = 0;
+                if ($owned && is_file(__DIR__ . '/room_headwear_helper.php')) {
+                    require_once __DIR__ . '/room_headwear_helper.php';
+                    $slotBackpackId = room_headwear_equipped_backpack_id($conn, (int) $owned['user_id']);
+                }
                 $del = $conn->prepare('DELETE FROM backpack WHERE id = ?');
                 $del->bind_param('i', $backpackId);
                 $del->execute();
+                if ($owned && is_file(__DIR__ . '/room_headwear_helper.php')) {
+                    $uid = (int) $owned['user_id'];
+                    if ($slotBackpackId === $backpackId) {
+                        room_headwear_clear_slot($conn, $uid);
+                    }
+                    mall_log_grant_revoke($conn, 'revoke', 0, $uid, (int) $owned['item_id'], $backpackId, null, 'history revoke');
+                }
             }
 
             $upd = $conn->prepare('UPDATE mall_send_history SET deleted_at = NOW() WHERE id = ?');

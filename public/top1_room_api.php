@@ -10,6 +10,7 @@ include __DIR__ . '/config.php';
 require_once __DIR__ . '/room_country_helper.php';
 require_once __DIR__ . '/user_verification_helper.php';
 require_once __DIR__ . '/api_cache_helper.php';
+require_once __DIR__ . '/room_headwear_helper.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Cache-Control: private, max-age=20');
@@ -18,7 +19,7 @@ try {
     $cacheKey = api_cache_key('top1_room', [
         'host' => $_SERVER['HTTP_HOST'] ?? '',
         'viewer' => (int) ($_GET['user_id'] ?? $_GET['viewer_id'] ?? 0),
-        'v' => '2',
+        'v' => '3',
     ]);
     $cached = api_cache_get($cacheKey);
     if ($cached !== null) {
@@ -131,6 +132,11 @@ try {
             'type' => 'top1_room',
         ],
     ];
+    $headwearRoom = room_headwear_attach_to_room($conn, [
+        'creator_id' => (int) ($row['creator_id'] ?? 0),
+    ]);
+    $payload['data']['room_headwear'] = $headwearRoom['room_headwear'] ?? null;
+    $payload['data']['creator_id'] = (int) ($row['creator_id'] ?? 0);
     api_cache_set($cacheKey, $payload, 25);
     echo json_encode($payload, JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {

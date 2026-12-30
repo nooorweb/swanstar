@@ -8,6 +8,7 @@ require_once __DIR__ . '/room_country_helper.php';
 require_once __DIR__ . '/user_verification_helper.php';
 require_once __DIR__ . '/room_weekly_level_helper.php';
 require_once __DIR__ . '/unique_id_history_helpers.php';
+require_once __DIR__ . '/room_headwear_helper.php';
 header('Content-Type: application/json');
 header('Cache-Control: private, max-age=5');
 
@@ -41,7 +42,7 @@ $cacheKey = api_cache_key('rooms_list', [
     'host' => $_SERVER['HTTP_HOST'] ?? '',
     'page' => $paged ? $page : 0,
     'per_page' => $paged ? $perPage : 0,
-    'v' => 'phone_card_v2',
+    'v' => 'phone_card_v3',
 ]);
 
 // Safe: only closes empty duplicate open rooms in DB, max once per 5 min (not on every poll).
@@ -229,6 +230,7 @@ if (function_exists('rwl_attach_list_fields')) {
     $rooms = rwl_attach_list_fields($conn, $rooms);
 }
 $rooms = room_list_attach_creator_cards($conn, $rooms);
+$rooms = room_headwear_attach_to_rooms($conn, $rooms);
 
 $payload = [
     "status" => "success",

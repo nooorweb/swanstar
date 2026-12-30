@@ -19,6 +19,8 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/mall_history_helpers.php';
 require_once __DIR__ . '/admin_staff_access_helper.php';
 require_once __DIR__ . '/flutter_staff_helper.php';
+require_once __DIR__ . '/room_headwear_helper.php';
+mall_schema_ensure($conn);
 if (!isset($conn) || !($conn instanceof mysqli)) {
     die(json_encode(["status" => "error", "message" => "Database connection failed"]));
 }
@@ -124,9 +126,12 @@ if ($isFlutterMallStaff) {
     }
 }
 
+$reason = trim((string) ($req['reason'] ?? 'admin send'));
+$equipNow = !isset($req['equip']) || ((string) $req['equip'] !== '0' && $req['equip'] !== false && $req['equip'] !== 'false');
+
 // Validate duration
-if ($days != 7 && $days != 30 && $days != 90 && $days != 365) {
-    $days = 7; // Default to 7 days
+if ($days <= 0) {
+    $days = 7;
 }
 
 // Start transaction
@@ -154,6 +159,9 @@ try {
     }
     
     $item_data = $item_res->fetch_assoc();
+    if (!empty($isFlutterMallStaff) && (int) ($item_data['is_visible'] ?? 1) !== 1) {
+        throw new Exception("This item is not available");
+    }
     
     // 3. Calculate expiry date
     $expires_at = date('Y-m-d H:i:s', strtotime("+$days days"));
@@ -189,6 +197,10 @@ try {
         'days' => $days,
         'expires_at' => $expires_at,
     ]);
+    mall_log_grant_revoke($conn, 'grant', (int) $sent_by_admin_id, (int) $user_id, (int) $item_id, (int) $backpack_id, (int) $days, $reason);
+    if (!empty($equipNow) && mall_is_room_headwear($category)) {
+        room_headwear_equip_backpack($conn, (int) $user_id, (int) $backpack_id);
+    }
 
     // 6. Commit transaction
     $conn->commit();

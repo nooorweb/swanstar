@@ -10,6 +10,9 @@
 include 'config.php';
 require_once __DIR__ . '/admin_staff_access_helper.php';
 require_once __DIR__ . '/flutter_staff_helper.php';
+require_once __DIR__ . '/room_headwear_helper.php';
+require_once __DIR__ . '/mall_history_helpers.php';
+mall_schema_ensure($conn);
 // Allow CORS
 header('Content-Type: application/json');
 header("Access-Control-Allow-Origin: *");
@@ -56,12 +59,12 @@ if (empty($action)) {
 }
 
 // ✅ Validate action types
-$valid_actions = ['create_item', 'update_item', 'delete_item', 'get_item', 'get_all_items', 'get_categories'];
+$valid_actions = ['create_item', 'update_item', 'delete_item', 'archive_item', 'get_item', 'get_all_items', 'get_categories', 'set_visibility', 'grant_item', 'revoke_item'];
 if (!in_array($action, $valid_actions)) {
     logMallManagement('error', 'Invalid action', ['action' => $action]);
     respondMall([
         "status" => "error", 
-        "message" => "Invalid action. Use: create_item, update_item, delete_item, get_item, get_all_items, get_categories"
+        "message" => "Invalid action. Use: create_item, update_item, delete_item, archive_item, get_item, get_all_items, get_categories, set_visibility, grant_item, revoke_item"
     ]);
 }
 
@@ -139,7 +142,7 @@ function handleMallFileUpload($file_key, $upload_dir, $allowed_extensions = null
     $file_extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
     
     if ($allowed_extensions === null) {
-        $allowed_extensions = ['jpg', 'jpeg', 'png', 'gif'];
+        $allowed_extensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
     }
     
     if (in_array($file_extension, $allowed_extensions, true)) {
@@ -162,12 +165,19 @@ function handleMallFileUpload($file_key, $upload_dir, $allowed_extensions = null
  * Handle optional animation upload: one file, either SVGA or MP4.
  * Stored in svga_url column for backward compatibility.
  */
-function handleMallAnimationUpload() {
+function handleMallAnimationUpload($category = '') {
     if (!isset($_FILES['svga_file']) || $_FILES['svga_file']['error'] !== UPLOAD_ERR_OK) {
         return '';
     }
 
     $extension = strtolower(pathinfo($_FILES['svga_file']['name'], PATHINFO_EXTENSION));
+    $roomDir = 'uploads/mall/room_headwear/';
+    if (mall_is_room_headwear($category)) {
+        if (in_array($extension, ['svga', 'webp', 'gif', 'png'], true)) {
+            return handleMallFileUpload('svga_file', $roomDir, ['svga', 'webp', 'gif', 'png']);
+        }
+        return '';
+    }
     if ($extension === 'svga') {
         return handleMallFileUpload('svga_file', 'uploads/mall/svga/', ['svga']);
     }
@@ -253,8 +263,16 @@ try {
             // Capture prices (default to 0.00 if missing)
             // $price_7_days = isset($_POST['price_7_days']) ? floatval($_POST['price_7_days']) : 0.00;
             // $price_30_days = isset($_POST['price_30_days']) ? floatval($_POST['price_30_days']) : 0.00;
-            [$price_7_days, $price_7_days_error] = parseMallPrice('price_7_days');
-            [$price_30_days, $price_30_days_error] = parseMallPrice('price_30_days');
+            $price_7_days = null;
+            $price_30_days = null;
+            $price_7_days_error = null;
+            $price_30_days_error = null;
+            if (isset($_POST['price_7_days']) && $_POST['price_7_days'] !== '') {
+                [$price_7_days, $price_7_days_error] = parseMallPrice('price_7_days');
+            }
+            if (isset($_POST['price_30_days']) && $_POST['price_30_days'] !== '') {
+                [$price_30_days, $price_30_days_error] = parseMallPrice('price_30_days');
+            }
             // Validate required fields
             if (empty($item_name) || empty($category)) {
                 logMallManagement('error', 'Create item validation failed', [
@@ -293,23 +311,29 @@ try {
                 ]);
             }
             
+            $price = isset($_POST['price']) && $_POST['price'] !== '' ? $_POST['price'] : null;
+            $validity_days = isset($_POST['validity_days']) && $_POST['validity_days'] !== '' ? intval($_POST['validity_days']) : null;
+            $is_visible = isset($_POST['is_visible']) ? (intval($_POST['is_visible']) ? 1 : 0) : 1;
+            $is_free = isset($_POST['is_free']) ? (intval($_POST['is_free']) ? 1 : 0) : 0;
+            $uploadDir = mall_is_room_headwear($category) ? 'uploads/mall/room_headwear/' : 'uploads/mall/images/';
+
             // Handle file uploads
-            $image_url = handleMallFileUpload('image_file', 'uploads/mall/images/');
-            $svga_url = handleMallAnimationUpload();
+            $image_url = handleMallFileUpload('image_file', $uploadDir);
+            $svga_url = handleMallAnimationUpload($category);
             
             // Prepare Insert
             $insert_stmt = $conn->prepare("
                 INSERT INTO mall_items 
-                (item_name, category, price_7_days, price_30_days, image_url, svga_url, description) 
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                (item_name, category, price, validity_days, price_7_days, price_30_days, image_url, svga_url, description, is_visible, is_free) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ");
             
-            // ❌ FIXED ERROR HERE: Was "ssddss" (6 chars) for 7 variables.
-            // ✅ NOW: "ssddsss" (7 chars: String, String, Double, Double, String, String, String)
-            $insert_stmt->bind_param("sssssss", $item_name, $category, $price_7_days, $price_30_days, $image_url, $svga_url, $description);
+            $validity_days_bind = $validity_days !== null ? (string) $validity_days : null;
+            $insert_stmt->bind_param("sssssssssii", $item_name, $category, $price, $validity_days_bind, $price_7_days, $price_30_days, $image_url, $svga_url, $description, $is_visible, $is_free);
             
             if ($insert_stmt->execute()) {
                 $item_id = $insert_stmt->insert_id;
+                mall_bust_catalog_cache();
                 if (is_file(__DIR__ . '/weekly_stars_fulfillment_helper.php')) {
                     try {
                         require_once __DIR__ . '/weekly_stars_fulfillment_helper.php';
@@ -368,8 +392,9 @@ try {
             $check_item = $conn->prepare("SELECT * FROM mall_items WHERE id = ?");
             $check_item->bind_param("i", $item_id);
             $check_item->execute();
+            $existing_item = $check_item->get_result()->fetch_assoc();
             
-            if ($check_item->get_result()->num_rows === 0) {
+            if (!$existing_item) {
                 logMallManagement('error', 'Update item failed', ['reason' => 'item not found', 'item_id' => $item_id]);
                 respondMall([
                     "status" => "error", 
@@ -385,16 +410,22 @@ try {
             $fields = [
                 'item_name' => 's', 
                 'category' => 's', 
+                'price' => 's',
+                'validity_days' => 's',
                 'price_7_days' => 's', 
                 'price_30_days' => 's', 
                 'description' => 's', 
-                'status' => 's'
+                'status' => 's',
+                'is_visible' => 'i',
+                'is_free' => 'i'
             ];
             
             foreach ($fields as $field => $type) {
                 if (isset($_POST[$field]) && $_POST[$field] !== '') {
                     $update_fields[] = "$field = ?";
-                    if ($type === 's' && in_array($field, ['price_7_days', 'price_30_days'], true)) {
+                    if ($type === 'i' && in_array($field, ['is_visible', 'is_free'], true)) {
+                        $params[] = intval($_POST[$field]) ? 1 : 0;
+                    } elseif ($type === 's' && in_array($field, ['price', 'price_7_days', 'price_30_days'], true)) {
                         [$parsed_price, $price_error] = parseMallPrice($field);
                         if ($price_error !== null) {
                             logMallManagement('error', 'Update item validation failed', [
@@ -416,9 +447,11 @@ try {
                 }
             }
             
+            $updateCategory = (string) ($_POST['category'] ?? ($existing_item['category'] ?? ''));
+            $uploadDir = mall_is_room_headwear($updateCategory) ? 'uploads/mall/room_headwear/' : 'uploads/mall/images/';
             // Handle file uploads
-            $image_url = handleMallFileUpload('image_file', 'uploads/mall/images/');
-            $svga_url = handleMallAnimationUpload();
+            $image_url = handleMallFileUpload('image_file', $uploadDir);
+            $svga_url = handleMallAnimationUpload($updateCategory);
             
             if (!empty($image_url)) {
                 $update_fields[] = "image_url = ?";
@@ -449,6 +482,7 @@ try {
             $update_stmt->bind_param($types, ...$params);
             
             if ($update_stmt->execute()) {
+                mall_bust_catalog_cache();
                 if (is_file(__DIR__ . '/weekly_stars_fulfillment_helper.php')) {
                     try {
                         require_once __DIR__ . '/weekly_stars_fulfillment_helper.php';
@@ -485,34 +519,36 @@ try {
             break;
 
         case 'delete_item':
-            // ✅ Delete mall item
+        case 'archive_item':
+            // Archive instead of deleting files while users may still own the item.
             $item_id = isset($_POST['item_id']) ? intval($_POST['item_id']) : 0;
             
             if ($item_id <= 0) {
-                logMallManagement('error', 'Delete item validation failed', ['reason' => 'invalid item_id', 'item_id' => $item_id]);
+                logMallManagement('error', 'Archive item validation failed', ['reason' => 'invalid item_id', 'item_id' => $item_id]);
                 respondMall([
                     "status" => "error", 
                     "message" => "Valid item_id is required"
                 ]);
             }
             
-            $delete_stmt = $conn->prepare("DELETE FROM mall_items WHERE id = ?");
+            $delete_stmt = $conn->prepare("UPDATE mall_items SET status = 'archived', is_visible = 0, updated_at = NOW() WHERE id = ?");
             $delete_stmt->bind_param("i", $item_id);
             
             if ($delete_stmt->execute()) {
-                logMallManagement('info', 'Mall item deleted successfully', ['item_id' => $item_id]);
+                mall_bust_catalog_cache();
+                logMallManagement('info', 'Mall item archived successfully', ['item_id' => $item_id]);
                 respondMall([
                     "status" => "success",
-                    "message" => "Mall item deleted successfully"
+                    "message" => "Mall item archived successfully"
                 ]);
             } else {
-                logMallManagement('error', 'Failed to delete mall item', [
+                logMallManagement('error', 'Failed to archive mall item', [
                     'item_id' => $item_id,
                     'db_error' => $delete_stmt->error ?: $conn->error,
                 ]);
                 respondMall([
                     "status" => "error", 
-                    "message" => "Failed to delete mall item"
+                    "message" => "Failed to archive mall item"
                 ]);
             }
             break;
@@ -568,6 +604,10 @@ try {
             $query = "SELECT * FROM mall_items WHERE 1=1";
             $params = [];
             $types = "";
+            $hideHidden = !empty($flutterCatalogOk) || empty($webAdminRow);
+            if ($hideHidden) {
+                $query .= " AND COALESCE(is_visible, 1) = 1 AND status = 'active'";
+            }
             
             if (!empty($category_filter)) {
                 $query .= " AND category = ?";
@@ -602,6 +642,7 @@ try {
             
             // Get total count for pagination
             $count_query = "SELECT COUNT(*) as total FROM mall_items WHERE 1=1";
+            if (!empty($hideHidden)) $count_query .= " AND COALESCE(is_visible, 1) = 1 AND status = 'active'";
             if (!empty($category_filter)) $count_query .= " AND category = '$category_filter'";
             if (!empty($status_filter)) $count_query .= " AND status = '$status_filter'";
             
@@ -651,6 +692,70 @@ try {
                 ]
             ]);
             logMallManagement('info', 'Mall categories retrieved successfully', ['count' => count($categories)]);
+            break;
+
+        case 'set_visibility':
+            if (empty($webAdminRow)) {
+                respondMall(["status" => "error", "message" => "Admin not found or insufficient privileges"]);
+            }
+            $item_id = isset($_POST['item_id']) ? intval($_POST['item_id']) : 0;
+            if ($item_id <= 0 || !isset($_POST['is_visible'])) {
+                respondMall(["status" => "error", "message" => "item_id and is_visible are required"]);
+            }
+            $is_visible = intval($_POST['is_visible']) ? 1 : 0;
+            $vis_stmt = $conn->prepare("UPDATE mall_items SET is_visible = ?, updated_at = NOW() WHERE id = ?");
+            $vis_stmt->bind_param("ii", $is_visible, $item_id);
+            if (!$vis_stmt->execute()) {
+                respondMall(["status" => "error", "message" => "Failed to update visibility"]);
+            }
+            mall_bust_catalog_cache();
+            respondMall(["status" => "success", "message" => "Visibility updated", "data" => ["item_id" => $item_id, "is_visible" => $is_visible]]);
+            break;
+
+        case 'grant_item':
+            if (empty($webAdminRow)) {
+                respondMall(["status" => "error", "message" => "Admin not found or insufficient privileges"]);
+            }
+            $target_user = intval($_POST['user_id'] ?? 0);
+            $item_id = intval($_POST['item_id'] ?? 0);
+            $days = intval($_POST['days'] ?? 0);
+            $equip_now = !empty($_POST['equip']) && (string) $_POST['equip'] !== '0';
+            $reason = trim((string) ($_POST['reason'] ?? 'admin grant'));
+            if ($target_user <= 0 || $item_id <= 0) {
+                respondMall(["status" => "error", "message" => "user_id and item_id are required"]);
+            }
+            $grant = mall_grant_item_to_user($conn, $target_user, $item_id, $days, $equip_now, (int) $admin_id, $reason);
+            if (empty($grant['ok'])) {
+                respondMall(["status" => "error", "message" => $grant['message']]);
+            }
+            mall_history_log($conn, [
+                'source_type' => 'admin_send',
+                'user_id' => $target_user,
+                'item_id' => $item_id,
+                'backpack_id' => $grant['backpack_id'],
+                'sent_by_admin_id' => (int) $admin_id,
+                'days' => $days > 0 ? $days : 7,
+                'expires_at' => $grant['expires_at'],
+            ]);
+            respondMall(["status" => "success", "message" => "Item granted", "data" => $grant]);
+            break;
+
+        case 'revoke_item':
+            if (empty($webAdminRow)) {
+                respondMall(["status" => "error", "message" => "Admin not found or insufficient privileges"]);
+            }
+            $target_user = intval($_POST['user_id'] ?? 0);
+            $item_id = intval($_POST['item_id'] ?? 0);
+            $backpack_id = intval($_POST['backpack_id'] ?? 0);
+            $reason = trim((string) ($_POST['reason'] ?? 'admin revoke'));
+            if ($target_user <= 0 || ($item_id <= 0 && $backpack_id <= 0)) {
+                respondMall(["status" => "error", "message" => "user_id and item_id are required"]);
+            }
+            $revoke = mall_revoke_item_from_user($conn, $target_user, $item_id, (int) $admin_id, $reason, $backpack_id);
+            if (empty($revoke['ok'])) {
+                respondMall(["status" => "error", "message" => $revoke['message']]);
+            }
+            respondMall(["status" => "success", "message" => "Item revoked"]);
             break;
     }
     

@@ -10,6 +10,7 @@ include 'config.php';
 require_once __DIR__ . '/app_search_helper.php';
 require_once __DIR__ . '/unique_id_history_helpers.php';
 require_once __DIR__ . '/room_country_helper.php';
+require_once __DIR__ . '/room_headwear_helper.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
@@ -39,6 +40,9 @@ if ($userRef === '') {
 try {
     $viewerCountry = room_resolve_search_viewer_country($conn, $req);
     $pack = app_search_user_rooms($conn, $userRef, $viewerCountry);
+    if (!empty($pack['rooms']) && is_array($pack['rooms'])) {
+        $pack['rooms'] = room_headwear_attach_to_rooms($conn, $pack['rooms']);
+    }
 
     if ($pack['user'] === null) {
         http_response_code(404);

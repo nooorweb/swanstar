@@ -69,6 +69,18 @@ if (!function_exists('cosmetic_expiry_apply_user')) {
             $conn,
             "UPDATE backpack SET is_equipped = 0 WHERE user_id = {$userId} AND is_equipped = 1 AND {$pastBackpack}"
         );
+        if (is_file(__DIR__ . '/room_headwear_helper.php')) {
+            require_once __DIR__ . '/room_headwear_helper.php';
+            mall_schema_ensure($conn);
+            $still = cosmetic_expiry_still_valid_sql('b.expires_at');
+            $changed += cosmetic_expiry_exec(
+                $conn,
+                "DELETE s FROM user_equipped_slots s
+                 LEFT JOIN backpack b ON b.id = s.backpack_id
+                 WHERE s.user_id = {$userId} AND s.slot = 'room_headwear'
+                   AND (b.id IS NULL OR NOT {$still})"
+            );
+        }
         $pastVip = cosmetic_expiry_past_sql('expires_at');
         $changed += cosmetic_expiry_exec(
             $conn,

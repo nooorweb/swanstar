@@ -8,16 +8,19 @@
 include 'config.php';
 require_once __DIR__ . '/mobile_api_compat_helper.php';
 require_once __DIR__ . '/api_cache_helper.php';
+require_once __DIR__ . '/room_headwear_helper.php';
 
 // 1. Allow Mobile App Access (CORS)
 header('Content-Type: application/json');
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, POST");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header('Cache-Control: private, max-age=90');
+header('Cache-Control: private, max-age=60');
+
+mall_schema_ensure($conn);
 
 $noCache = isset($_GET['nocache']) && ($_GET['nocache'] === '1' || $_GET['nocache'] === 'true');
-$mallCacheKey = api_cache_key('mall_items', ['host' => $_SERVER['HTTP_HOST'] ?? '']);
+$mallCacheKey = api_cache_key('mall_items', ['host' => $_SERVER['HTTP_HOST'] ?? '', 'v' => 'vis_rh_v1']);
 if (!$noCache) {
     $cachedMall = api_cache_get($mallCacheKey);
     if ($cachedMall !== null) {
@@ -62,18 +65,28 @@ try {
 
     // 5. Fetch Active Mall Items
     // We use SELECT * so it works whether you use 'price' or 'price_7_days'
-    $sql = "SELECT * FROM mall_items WHERE status = 'active' ORDER BY id DESC";
+    $sql = "SELECT * FROM mall_items WHERE status = 'active' AND COALESCE(is_visible, 1) = 1 ORDER BY id DESC";
     $result = $conn->query($sql);
 
     if ($result) {
         while ($row = $result->fetch_assoc()) {
-            if (!empty($row['image_url'])) {
-                $row['image_url'] = mobile_absolutize_url($row['image_url']);
+            $media = mall_item_media_fields($row);
+            $row['image_url'] = $media['image_url'];
+            if (mall_is_room_headwear($row['category'] ?? '')) {
+                $row['svga_url'] = $media['svga_url'];
+            } else {
+                $row['svga_url'] = !empty($row['svga_url']) ? mall_public_media_url($row['svga_url']) : '';
             }
-            if (!empty($row['svga_url'])) {
-                $row['svga_url'] = mobile_absolutize_url($row['svga_url']);
+            $row['animation_url'] = $media['animation_url'];
+            $row['frame_url'] = $media['frame_url'];
+            $row['is_visible'] = 1;
+            $row['is_free'] = (int) ($row['is_free'] ?? 0);
+            if (array_key_exists('price_7_days', $row) && $row['price_7_days'] === '') {
+                $row['price_7_days'] = null;
             }
-            $row['animation_url'] = $row['svga_url'] ?? '';
+            if (array_key_exists('price_30_days', $row) && $row['price_30_days'] === '') {
+                $row['price_30_days'] = null;
+            }
 
             // Group item into the correct category bucket
             $cat_key = $row['category'];
@@ -87,7 +100,7 @@ try {
     }
 
     if (!$noCache) {
-        api_cache_set($mallCacheKey, $response, 120);
+        api_cache_set($mallCacheKey, $response, 60);
     }
     echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 
@@ -99,7 +112,3 @@ try {
     ]);
 }
 ?>
-
-
-
-

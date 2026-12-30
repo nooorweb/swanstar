@@ -83,6 +83,9 @@ if (!function_exists('backpack_build_live_look')) {
                 $res = $stmt->get_result();
                 while ($row = $res->fetch_assoc()) {
                     $cat = strtolower(trim((string) ($row['item_category'] ?: $row['mall_category'])));
+                    if ($cat === 'room_headwear') {
+                        continue;
+                    }
                     $media = $urlFn($row['svga_url'] ?: $row['image_url']);
                     if (in_array($cat, ['headwear', 'frame'], true) && !$look['has_frame'] && $media) {
                         $look['has_frame'] = true;

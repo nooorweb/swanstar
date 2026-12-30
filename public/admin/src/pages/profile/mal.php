@@ -491,7 +491,7 @@ head();
     <label for="price-7-days" class="form-label">Price for 7 Days *</label>
     <div class="input-group">
         <span class="input-group-text"><i class="fas fa-gem"></i></span>
-        <input type="number" class="form-control" id="price-7-days" name="price_7_days" min="0" step="0.01" required>
+        <input type="number" class="form-control" id="price-7-days" name="price_7_days" min="0" step="0.01">
     </div>
 </div>
 
@@ -499,8 +499,24 @@ head();
     <label for="price-30-days" class="form-label">Price for 30 Days *</label>
     <div class="input-group">
         <span class="input-group-text"><i class="fas fa-gem"></i></span>
-        <input type="number" class="form-control" id="price-30-days" name="price_30_days" min="0" step="0.01" required>
+        <input type="number" class="form-control" id="price-30-days" name="price_30_days" min="0" step="0.01">
     </div>
+</div>
+<div class="mb-3">
+    <label for="price" class="form-label">Fixed Price</label>
+    <input type="number" class="form-control" id="price" name="price" min="0" step="0.01">
+</div>
+<div class="mb-3">
+    <label for="validity-days" class="form-label">Fixed Validity (Days)</label>
+    <input type="number" class="form-control" id="validity-days" name="validity_days" min="1">
+</div>
+<div class="form-check mb-2">
+    <input class="form-check-input" type="checkbox" id="is-visible" name="is_visible" value="1" checked>
+    <label class="form-check-label" for="is-visible">Visible in app store</label>
+</div>
+<div class="form-check mb-3">
+    <input class="form-check-input" type="checkbox" id="is-free" name="is_free" value="1">
+    <label class="form-check-label" for="is-free">Free to claim</label>
 </div>
                                 </div>
                                 
@@ -510,7 +526,7 @@ head();
                                         <div class="file-upload-area" id="image-upload-area">
                                             <i class="fas fa-cloud-upload-alt"></i>
                                             <p>Click to upload item image</p>
-                                            <small class="text-muted">PNG, JPG, GIF up to 5MB</small>
+                                            <small class="text-muted">PNG, JPG, GIF, WEBP up to 5MB</small>
                                             <input type="file" class="d-none" id="image-file" name="image_file" accept="image/*">
                                         </div>
                                         <div id="image-preview" class="mt-2"></div>
@@ -522,7 +538,7 @@ head();
                                             <i class="fas fa-film"></i>
                                             <p>Click to upload SVGA or MP4</p>
                                             <small class="text-muted">Upload one file only (.svga or .mp4, up to 10MB)</small>
-                                            <input type="file" class="d-none" id="svga-file" name="svga_file" accept=".svga,.mp4,video/mp4">
+                                            <input type="file" class="d-none" id="svga-file" name="svga_file" accept=".svga,.mp4,.webp,.gif,.png,video/mp4,image/*">
                                         </div>
                                         <div id="svga-preview" class="mt-2"></div>
                                     </div>
@@ -680,7 +696,7 @@ head();
         const SERVER_FLASH = <?php echo json_encode($mall_form_flash, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
         const MAX_IMAGE_FILE_SIZE = 10 * 1024 * 1024;
         const MAX_SVGA_FILE_SIZE = 10 * 1024 * 1024;
-        const ALLOWED_ANIMATION_EXTENSIONS = ['svga', 'mp4'];
+        const ALLOWED_ANIMATION_EXTENSIONS = ['svga', 'mp4', 'webp', 'gif', 'png'];
 
         function isMp4Animation(urlOrName) {
             return String(urlOrName || '').toLowerCase().endsWith('.mp4');
@@ -1195,8 +1211,11 @@ const featuredItems = items.filter(item => {
                                     <button class="btn btn-sm btn-outline-primary"  style="display: none;" onclick="editItem(${item.id})">
                                         <i class="fas fa-edit"></i> Edit
                                     </button>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="toggleMallVisibility(${item.id}, ${item.is_visible == 0 ? 1 : 0})">
+                                        ${item.is_visible == 0 ? 'Show' : 'Hide'}
+                                    </button>
                                     <button class="btn btn-sm btn-outline-danger" onclick="openDeleteModal(${item.id}, '${item.item_name.replace(/'/g, "\\'")}')">
-                                        <i class="fas fa-trash"></i> Delete
+                                        <i class="fas fa-trash"></i> Archive
                                     </button>
                                 </div>
                             </div>
@@ -1519,6 +1538,10 @@ const featuredItems = items.filter(item => {
             // document.getElementById('validity-days').value = item.validity_days;
             document.getElementById('price-7-days').value = item.price_7_days;
 document.getElementById('price-30-days').value = item.price_30_days;
+            document.getElementById('price').value = item.price || '';
+            document.getElementById('validity-days').value = item.validity_days || '';
+            document.getElementById('is-visible').checked = item.is_visible != 0;
+            document.getElementById('is-free').checked = item.is_free == 1;
             document.getElementById('description').value = item.description || '';
             document.getElementById('status').value = item.status;
             
@@ -1651,6 +1674,10 @@ document.getElementById('price-30-days').value = item.price_30_days;
             formData.append('description', document.getElementById('description').value);
             formData.append('price_7_days', document.getElementById('price-7-days').value);
 formData.append('price_30_days', document.getElementById('price-30-days').value);
+            formData.append('price', document.getElementById('price').value);
+            formData.append('validity_days', document.getElementById('validity-days').value);
+            formData.append('is_visible', document.getElementById('is-visible').checked ? 1 : 0);
+            formData.append('is_free', document.getElementById('is-free').checked ? 1 : 0);
 
 
             if (isEdit) {
@@ -1884,6 +1911,30 @@ formData.append('price_30_days', document.getElementById('price-30-days').value)
                 debugLog("DELETE", "ERROR", "Error deleting item", error);
                 console.error('❌ [DELETE] Error deleting item:', error);
                 showToast('Failed to delete item: ' + error.message, 'error');
+            });
+        }
+
+        function toggleMallVisibility(itemId, nextVisible) {
+            const formData = new FormData();
+            formData.append('action', 'set_visibility');
+            formData.append('admin_id', 1);
+            formData.append('item_id', itemId);
+            formData.append('is_visible', nextVisible);
+            fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.MALL_MANAGEMENT}`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showToast(nextVisible == 1 ? 'Item is now visible' : 'Item is now hidden', 'success');
+                    loadItems();
+                } else {
+                    throw new Error(data.message || 'Failed to update visibility');
+                }
+            })
+            .catch(error => {
+                showToast('Failed to update visibility: ' + error.message, 'error');
             });
         }
 

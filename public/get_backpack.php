@@ -11,10 +11,12 @@ if (!defined('SKIP_SESSION')) {
 include 'config.php';
 require_once __DIR__ . '/shaheen_public_url.php';
 require_once __DIR__ . '/diamond_return_helper.php';
+require_once __DIR__ . '/unique_id_history_helpers.php';
 require_once __DIR__ . '/api_cache_helper.php';
 require_once __DIR__ . '/svip_equipment_helper.php';
 require_once __DIR__ . '/vip_equipment_helper.php';
 require_once __DIR__ . '/cosmetic_expiry_helper.php';
+require_once __DIR__ . '/room_headwear_helper.php';
 if (is_file(__DIR__ . '/room_effects_helpers.php')) {
     require_once __DIR__ . '/room_effects_helpers.php';
     if (isset($conn) && $conn instanceof mysqli && function_exists('room_effects_ensure_schema')) {
@@ -39,6 +41,8 @@ if (isset($req['action']) && in_array($req['action'], ['set_backpack_equip', 'eq
 }
 
 $user_id = unique_id_from_req($conn, $req, 'user_id');
+$includeRoomHeadwear = isset($req['include_room_headwear']) && (string) $req['include_room_headwear'] !== '' && (string) $req['include_room_headwear'] !== '0';
+mall_schema_ensure($conn);
 
 // Validate User ID
 if ($user_id <= 0) {
@@ -92,21 +96,33 @@ try {
 
     $backpack_items = [];
     $active_count = 0;
+    $equippedRoomHeadwearId = $includeRoomHeadwear ? room_headwear_equipped_backpack_id($conn, $user_id) : 0;
 
     while ($row = $result->fetch_assoc()) {
-        // Fix Image URLs if needed (add domain if missing)
-        if (!empty($row['image_url'])) {
-            $row['image_url'] = shaheen_public_url($row['image_url']);
+        $isRoomHeadwear = mall_is_room_headwear($row['item_category'] ?? '');
+        if ($isRoomHeadwear && !$includeRoomHeadwear) {
+            continue;
         }
-        if (!empty($row['svga_url'])) {
-            $row['svga_url'] = shaheen_public_url($row['svga_url']);
+        $media = mall_item_media_fields($row);
+        $row['image_url'] = $media['image_url'];
+        if ($isRoomHeadwear) {
+            $row['svga_url'] = $media['svga_url'];
+        } else {
+            $row['svga_url'] = !empty($row['svga_url']) ? mall_public_media_url($row['svga_url']) : '';
         }
-        $row['animation_url'] = $row['svga_url'] ?? '';
+        $row['animation_url'] = $media['animation_url'];
+        $row['frame_url'] = $media['frame_url'];
         $expired = ($row['status'] ?? '') === 'expired' || cosmetic_expiry_is_past($row['expires_at'] ?? null);
         if ($expired) {
             $row['status'] = 'expired';
             $row['is_equipped'] = false;
             $row['is_active'] = false;
+        } elseif ($isRoomHeadwear) {
+            $equipped = $equippedRoomHeadwearId > 0 && (int) $row['backpack_id'] === $equippedRoomHeadwearId;
+            $row['is_equipped'] = $equipped;
+            $row['is_active'] = $equipped;
+            $row['status'] = $equipped ? 'active' : 'inactive';
+            $row['expires_at'] = mall_iso_expires($row['expires_at'] ?? null);
         } else {
             $row['is_equipped'] = (int) ($row['is_equipped'] ?? 0) === 1;
             $row['is_active'] = $row['is_equipped'];

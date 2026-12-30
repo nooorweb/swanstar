@@ -9,6 +9,7 @@ include 'config.php';
 require_once __DIR__ . '/diamond_return_helper.php';
 require_once __DIR__ . '/user_room_presence_helper.php';
 require_once __DIR__ . '/unique_id_history_helpers.php';
+require_once __DIR__ . '/room_headwear_helper.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
@@ -38,6 +39,9 @@ if ($user_id <= 0) {
 
 try {
     $payload = user_room_presence_get($conn, $user_id);
+    if (!empty($payload['current_room']) && is_array($payload['current_room'])) {
+        $payload['current_room'] = room_headwear_attach_to_room($conn, $payload['current_room']);
+    }
     $out = [
         'status' => 'success',
         'message' => !empty($payload['is_in_room']) ? 'User is in a room' : 'User is not in any room',

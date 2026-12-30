@@ -26,6 +26,7 @@ if (is_file(__DIR__ . '/vip_equipment_helper.php')) {
 if (is_file(__DIR__ . '/backpack_equip_broadcast_helper.php')) {
     require_once __DIR__ . '/backpack_equip_broadcast_helper.php';
 }
+require_once __DIR__ . '/room_headwear_helper.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
@@ -220,7 +221,35 @@ if ($action === 'set_backpack_equip') {
         exit;
     }
 
+    mall_schema_ensure($conn);
     $slot = strtolower(trim((string) ($req['slot'] ?? '')));
+    $itemCategoryEarly = strtolower(trim((string) ($req['item_category'] ?? '')));
+    if ($slot === 'room_headwear' || $itemCategoryEarly === 'room_headwear') {
+        $rawEquipped = $req['equipped'] ?? null;
+        $validFlag = false;
+        $equipped = function_exists('vip_equipment_parse_flag')
+            ? vip_equipment_parse_flag($rawEquipped, $validFlag)
+            : (bool) $rawEquipped;
+        if (!$validFlag) {
+            echo json_encode(['status' => 'error', 'message' => 'equipped must be true or false']);
+            exit;
+        }
+        $backpackId = (int) ($req['backpack_id'] ?? 0);
+        if (!$equipped || $backpackId <= 0) {
+            room_headwear_clear_slot($conn, $userId);
+            $bustBackpackCache($userId);
+            echo json_encode(['status' => 'success', 'message' => 'Room headwear unequipped']);
+            exit;
+        }
+        $equip = room_headwear_equip_backpack($conn, $userId, $backpackId);
+        $bustBackpackCache($userId);
+        if (empty($equip['ok'])) {
+            echo json_encode(['status' => 'error', 'message' => $equip['message'] ?? 'Could not equip item']);
+            exit;
+        }
+        echo json_encode(['status' => 'success', 'message' => 'Room headwear equipped']);
+        exit;
+    }
     $rawEquipped = $req['equipped'] ?? null;
     $validFlag = false;
     $equipped = function_exists('vip_equipment_parse_flag')
@@ -283,6 +312,11 @@ if ($action === 'set_backpack_equip') {
     }
 
     require_once __DIR__ . '/cosmetic_expiry_helper.php';
+    $targetCat = strtolower(trim((string) (($targetRow['item_category'] ?? '') !== '' ? ($targetRow['item_category'] ?? '') : ($targetRow['mall_category'] ?? ''))));
+    if ($targetRow && mall_is_room_headwear($targetCat)) {
+        echo json_encode(['status' => 'error', 'message' => 'Use slot room_headwear for this item']);
+        exit;
+    }
     if ($equipped && (!$targetRow || cosmetic_is_expired($targetRow['expires_at'] ?? null))) {
         echo json_encode(['status' => 'error', 'message' => 'Active backpack item required']);
         exit;
