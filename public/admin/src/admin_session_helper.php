@@ -749,6 +749,7 @@ if (!function_exists('admin_page_permission_map')) {
             'staff_directory_print.php' => 'staff_directory',
             'home_scree_banner.php' => 'banners',
             'home_slider_banners.php' => 'banners',
+            'top_room_frames.php' => 'banners',
             'apk_upload.php' => 'apk_upload',
             'zego_settings.php' => 'zego_settings',
             'voice_engine_settings.php' => 'voice_engine',

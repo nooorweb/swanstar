@@ -1064,6 +1064,7 @@ function head()
                 <ul class="nav flex-column sub-menu">
                   <li class="nav-item"> <a class="nav-link text-light" href="' . BASE_URL . 'pages/profile/home_scree_banner.php">Banners</a></li>
                   <li class="nav-item"> <a class="nav-link text-light" href="' . BASE_URL . 'pages/profile/home_slider_banners.php">Home Screen Slider</a></li>
+                  <li class="nav-item"> <a class="nav-link text-light" href="' . BASE_URL . 'pages/profile/top_room_frames.php">Top Room Frames</a></li>
                 </ul>
               </div>
             </li>';
