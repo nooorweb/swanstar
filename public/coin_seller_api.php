@@ -1860,8 +1860,8 @@ function handle_exchange_status(mysqli $conn, array $in): void
             'fee_per_million' => $feeMeta['fee_per_million'],
             'fee_per_800k' => $feeMeta['fee_per_800k'],
             'fee_percent' => $feeMeta['fee_percent'],
-            'exchange_unit' => 1000000,
-            'exchange_base_unit' => 800000,
+            'exchange_unit' => $feeMeta['exchange_unit'],
+            'exchange_base_unit' => $feeMeta['exchange_base_unit'],
         ],
     ]);
 }

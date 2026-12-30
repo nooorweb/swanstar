@@ -56,9 +56,9 @@ Content-Type: application/json
     "exchange_balance": 2500000,
     "pin_set": false,
     "fee_per_million": 218750,
-    "fee_per_800k": 175000,
+    "fee_per_800k": 218750,
     "exchange_unit": 1000000,
-    "exchange_base_unit": 800000
+    "exchange_base_unit": 1000000
   }
 }
 ```

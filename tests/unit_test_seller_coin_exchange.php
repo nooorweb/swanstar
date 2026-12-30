@@ -23,6 +23,10 @@ $calc1 = coin_seller_calc_exchange_fee(1000000);
 assert_test($calc1['gross'] === 1000000, "1M gross is 1000000");
 assert_test($calc1['company_fee'] === 218750, "1M fee is 218750");
 assert_test($calc1['credited'] === 781250, "1M credited is 781250");
+assert_test($calc1['fee_per_million'] === 218750, "fee_per_million is 218750");
+assert_test($calc1['fee_per_800k'] === 218750, "fee_per_800k matches fee per 1M base unit");
+assert_test($calc1['exchange_unit'] === 1000000, "exchange_unit is 1000000");
+assert_test($calc1['exchange_base_unit'] === 1000000, "exchange_base_unit is 1000000");
 
 $calc2 = coin_seller_calc_exchange_fee(2500000);
 assert_test($calc2['gross'] === 2500000, "2.5M gross is 2500000");
@@ -59,7 +63,7 @@ class DynamicFeeMockDb extends mysqli {
 
 $dynDb = new DynamicFeeMockDb();
 $calcDyn = coin_seller_calc_exchange_fee(1000000, $dynDb);
-assert_test($calcDyn['fee_per_800k'] === 80000, "Dynamic fee per 800k is 80000");
+assert_test($calcDyn['fee_per_800k'] === 100000, "Dynamic fee_per_800k matches fee per 1M base unit");
 assert_test($calcDyn['fee_per_million'] === 100000, "Dynamic fee per 1M is 100000 (10%)");
 assert_test($calcDyn['company_fee'] === 100000, "Dynamic 1M fee is 100000");
 assert_test($calcDyn['credited'] === 900000, "Dynamic 1M credited is 900000");

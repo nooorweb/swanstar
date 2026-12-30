@@ -1,3 +1,7 @@
+# TASK_HISTORY — Swan Star
+
+- **2026-12-30**: Seller Coin Exchange `exchange_status` now uses `1 USD = 1,000,000` coins. `exchange_base_unit` is `1000000`; `fee_per_million` and `fee_per_800k` both return `218750` (same 21.875% rate; 1M exchange still fees 218,750 and credits 781,250). Withdrawal, host salary, agent commission, and other 800k conversions were left unchanged. Deployed `public/coin_seller_api.php` and `public/coin_seller_helpers.php`; live helper check and QA passed.
+
 # CURRENT_TASK — Big Star
 
 > Active task state only. For full details of completed tasks, see `git log`.

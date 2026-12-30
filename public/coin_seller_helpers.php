@@ -1575,8 +1575,9 @@ if (!function_exists('coin_seller_configured_exchange_fee_per_800k')) {
 if (!function_exists('coin_seller_calc_exchange_fee')) {
     /**
      * Fee formula (dynamic from app_settings with fallback to 175,000 / 800,000 = 21.875%):
-     * fee = floor(amount * fee_per_800k / 800000)
+     * fee = floor(amount * stored_fee_per_800k / 800000)
      * credited = amount - fee
+     * App reads fee_per_800k as the fee per exchange_base_unit (now 1,000,000).
      */
     function coin_seller_calc_exchange_fee(float $amount, ?mysqli $conn = null): array
     {
@@ -1587,7 +1588,6 @@ if (!function_exists('coin_seller_calc_exchange_fee')) {
         $fee = (int) floor($amountInt * $rate);
         $credited = max(0, $amountInt - $fee);
         $feePerMillion = (int) round(1000000.0 * $rate);
-        $feePer800kInt = (int) round($feePer800k);
         $percent = round($rate * 100, 3);
 
         return [
@@ -1596,9 +1596,9 @@ if (!function_exists('coin_seller_calc_exchange_fee')) {
             'credited' => $credited,
             'fee_percent' => $percent,
             'fee_per_million' => $feePerMillion,
-            'fee_per_800k' => $feePer800kInt,
+            'fee_per_800k' => $feePerMillion,
             'exchange_unit' => 1000000,
-            'exchange_base_unit' => 800000,
+            'exchange_base_unit' => 1000000,
         ];
     }
 }
