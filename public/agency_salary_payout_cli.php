@@ -4,7 +4,7 @@
  *
  * Rules:
  * - Salary month: full calendar month (Asia/Karachi). Older --period=YYYY-MM-H1|H2 still works.
- * - Pay Agent $ only (period diamonds × $0.20 / 800K)
+ * - Pay Agent $ only (period diamonds × $0.20 / 1M)
  * - Diamonds credit rate: $0.60 = 1M diamonds
  * - Message from Swan Star Assistant
  * - After pay: zero Agent $ only; Host $ and salary diamonds remain untouched

@@ -1,5 +1,6 @@
 # TASK_HISTORY — Swan Star
 
+- **2026-12-30**: Diamond withdrawal and host salary switched from `800,000 = $0.60` to `1,000,000 = $0.60`. Host/agent/total `$0.60/$0.20/$0.80` per 1M. Agent min `1,000,000`, platform min `50,000,000`. USDT `$100` min unchanged (~166.7M diamonds). Server prices diamonds and rejects mismatched client USDT dollars. Seller credit remains 60% of diamonds. Agent commission `$0.20` per 1M host diamonds, credit still 20% (`200,000` diamonds per 1M). Staff 5%/10% stay percentages. Force-update not enabled. Deployed and QA green.
 - **2026-12-30**: Seller Coin Exchange `exchange_status` now uses `1 USD = 1,000,000` coins. `exchange_base_unit` is `1000000`; `fee_per_million` and `fee_per_800k` both return `218750` (same 21.875% rate; 1M exchange still fees 218,750 and credits 781,250). Withdrawal, host salary, agent commission, and other 800k conversions were left unchanged. Deployed `public/coin_seller_api.php` and `public/coin_seller_helpers.php`; live helper check and QA passed.
 
 # CURRENT_TASK — Big Star

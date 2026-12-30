@@ -85,7 +85,7 @@ $user_id = isset($_GET['user_id']) ? intval($_GET['user_id']) : 0;
 
                         <div class="mb-3">
                             <label class="form-label"><strong>Amount (Diamonds)</strong></label>
-                            <input type="number" class="form-control" id="reqAmount" name="amount" min="133333334" step="1" placeholder="Min 133,333,334 diamonds ($100 USD)" required>
+                            <input type="number" class="form-control" id="reqAmount" name="amount" min="166666667" step="1" placeholder="Min 166,666,667 diamonds ($100 USD)" required>
                             <div class="d-flex justify-content-between mt-1">
                                 <small class="text-muted" id="balanceDisplay">Loading balance...</small>
                                 <small class="text-info cursor-pointer" id="useMaxBtn" style="cursor: pointer;">Withdraw All</small>
@@ -96,7 +96,7 @@ $user_id = isset($_GET['user_id']) ? intval($_GET['user_id']) : 0;
                         <div class="p-3 mb-3 rounded" id="payoutCalculationBox" style="background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2);">
                             <div class="d-flex justify-content-between small text-muted mb-1">
                                 <span>Exchange Rate:</span>
-                                <span>800,000 💎 = $0.60 USD</span>
+                                <span>1,000,000 💎 = $0.60 USD</span>
                             </div>
                             <div class="d-flex justify-content-between small mb-1">
                                 <span>Gross Payout:</span>
@@ -164,8 +164,8 @@ const USER_ID = <?php echo $user_id; ?>;
 let userAvailableBalance = 0;
 let currentUsdtFeePercent = 3.0;
 
-// Host rate: 800,000 diamonds = $0.60 USD
-const DIAMONDS_PER_USD = 800000 / 0.60; // 1,333,333.3333333333
+// Host rate: 1,000,000 diamonds = $0.60 USD
+const DIAMONDS_PER_USD = 1000000 / 0.60; // 1,666,666.6666666667
 const MIN_USD = 100.0;
 const MIN_DIAMONDS = Math.ceil(MIN_USD * DIAMONDS_PER_USD);
 

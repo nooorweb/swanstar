@@ -638,6 +638,7 @@ function getWithdrawalSettings($conn) {
         "status" => "success",
         "data" => [
             "minimum_amount" => withdrawal_minimum_amount(),
+            "agent_minimum_amount" => withdrawal_agent_minimum_amount(),
             "seller_percent" => $percent,
             "seller_credit_rate" => $percent / 100.0,
             "bank_details_required" => true,
@@ -1548,7 +1549,21 @@ function requestWithdrawalV2($conn) {
             ? (float) $catalogMethod['fee_percent']
             : (function_exists('crypto_extract_fee_percent') ? crypto_extract_fee_percent($_POST, 3.0) : 3.0);
 
-        $cryptoSplit = crypto_calculate_withdrawal_split($grossUsd, $amount, $storedFeePercent, $minUsd, $network, $userAccount);
+        $cryptoSplit = crypto_calculate_withdrawal_split(0.0, $amount, $storedFeePercent, $minUsd, $network, $userAccount);
+        $usdMismatch = crypto_client_usd_mismatch(array_merge($_GET, $_POST), $cryptoSplit);
+        if ($usdMismatch !== null) {
+            echo json_encode([
+                "status" => "error",
+                "message" => "USDT amount does not match the current diamond rate",
+                "code" => "usdt_rate_mismatch",
+                "data" => [
+                    "field" => $usdMismatch,
+                    "gross_amount_usd" => $cryptoSplit['gross_amount_usd'],
+                    "requested_amount" => $amount,
+                ],
+            ]);
+            return;
+        }
         if (!$cryptoSplit['is_valid_min']) {
             echo json_encode([
                 "status" => "error",

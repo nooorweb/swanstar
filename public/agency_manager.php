@@ -1163,7 +1163,7 @@ if (!function_exists('agency_host_salary_usd')) {
     /** Policy $ / host payout: diamonds * 0.60 / 1_000_000 */
     function agency_host_salary_usd(int $diamonds): float
     {
-        return round($diamonds * 0.60 / 800000.0, 2);
+        return round($diamonds * 0.60 / 1000000.0, 2);
     }
 }
 

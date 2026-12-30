@@ -141,7 +141,7 @@ head();
   <?php else: ?>
     <div class="aasa-formula mb-3">
       <strong><?php echo aasa_page_h($bounds['label'] ?? $period); ?></strong> ·
-      Agent salary = earned diamonds × $0.20 ÷ 800,000 ·
+      Agent salary = earned diamonds × $0.20 ÷ 1,000,000 ·
       Payable diamond wallet credit = remaining USD × 1,000,000 ÷ $0.60 ·
       UTC window <?php echo aasa_page_h($bounds['this_start'] ?? ''); ?> → <?php echo aasa_page_h($bounds['this_end'] ?? ''); ?>
     </div>

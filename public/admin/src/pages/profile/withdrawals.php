@@ -42,7 +42,7 @@ if ($hasWithdrawAccess && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST[
         $wdSettingsType = 'danger';
     }
 }
-$wdMin = $hasWithdrawAccess ? withdrawal_configured_min_amount($conn) : 100000;
+$wdMin = $hasWithdrawAccess ? withdrawal_configured_min_amount($conn) : 50000000;
 $wdPct = $hasWithdrawAccess ? withdrawal_configured_seller_percent($conn) : 60;
 $wdOfficialOn = $hasWithdrawAccess ? withdrawal_official_enabled($conn) : true;
 $wdSellerOn = $hasWithdrawAccess ? withdrawal_coin_seller_enabled($conn) : true;
@@ -219,7 +219,7 @@ if ($usdtRow && $usdtRow->num_rows > 0) {
                             <span class="input-group-text">diamonds</span>
                         </div>
                         <small class="text-muted d-block mt-2">
-                            e.g. 100000 = 1 lakh diamonds.
+                            Platform minimum is 50,000,000 diamonds ($30). Agent / coin-seller minimum is 1,000,000 diamonds ($0.60).
                         </small>
                     </div>
                 </div>

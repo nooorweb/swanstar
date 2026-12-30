@@ -96,7 +96,7 @@ if ($filterCountry !== '') {
     Period <?php echo aasa_print_h($bounds['period_key'] ?? $period); ?> (<?php echo aasa_print_h($bounds['label'] ?? $period); ?>) &middot;
     TZ Asia/Karachi &middot;
     <?php echo aasa_print_h($bounds['this_start'] ?? ''); ?> to <?php echo aasa_print_h($bounds['this_end'] ?? ''); ?> UTC &middot;
-    Agent $0.20 per 800K diamonds
+    Agent $0.20 per 1M diamonds
   </div>
 
   <div class="totals">

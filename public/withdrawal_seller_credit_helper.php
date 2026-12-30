@@ -128,9 +128,9 @@ if (!function_exists('withdrawal_setting_set')) {
 if (!function_exists('withdrawal_configured_min_amount')) {
     function withdrawal_configured_min_amount(?mysqli $conn = null): float
     {
-        $raw = withdrawal_setting_get('withdrawal_min_amount', '100000', $conn);
+        $raw = withdrawal_setting_get('withdrawal_min_amount', '50000000', $conn);
         $min = (float) $raw;
-        return $min > 0 ? $min : 100000.0;
+        return $min > 0 ? $min : 50000000.0;
     }
 }
 
@@ -278,7 +278,15 @@ if (!function_exists('withdrawal_minimum_amount')) {
         if ($brand === 'oniza') {
             return 180000.0;
         }
-        return 100000.0;
+        return 50000000.0;
+    }
+}
+
+if (!function_exists('withdrawal_agent_minimum_amount')) {
+    /** Agent / coin-seller tab minimum: 1,000,000 diamonds = $0.60. */
+    function withdrawal_agent_minimum_amount(): float
+    {
+        return 1000000.0;
     }
 }
 
@@ -286,10 +294,12 @@ if (!function_exists('withdrawal_validate_minimum')) {
     /**
      * @return array{ok:bool,message?:string,code?:string,min?:float,brand?:string}
      */
-    function withdrawal_validate_minimum(float $amount, ?string $brand = null): array
+    function withdrawal_validate_minimum(float $amount, ?string $brand = null, string $channel = 'official'): array
     {
         $brand = $brand ?? withdrawal_detect_app_brand();
-        $min = withdrawal_minimum_amount($brand);
+        $min = ($channel === 'coin_seller' || $channel === 'agent')
+            ? withdrawal_agent_minimum_amount()
+            : withdrawal_minimum_amount($brand);
         if ($min <= 0) {
             return ['ok' => true, 'brand' => $brand, 'min' => 0.0];
         }

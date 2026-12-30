@@ -2,19 +2,19 @@
 /**
  * Cryptographic Wallet Validator & USD/Diamond Financial Helper
  * Supports TRC20 (Tron), BEP20 (BSC), ERC20 (Ethereum), Polygon, and Solana.
- * Handles host salary rate conversion: 800,000 diamonds = $0.60 USD ($1 = 1,333,333.33 diamonds).
+ * Handles host salary rate conversion: 1,000,000 diamonds = $0.60 USD ($1 = 1,666,666.67 diamonds).
  *
  * @author Antigravity
  */
 
 if (!function_exists('crypto_diamonds_per_usd')) {
     /**
-     * Rate: 800,000 diamonds = $0.60 USD
-     * 1 USD = 800,000 / 0.60 = 1,333,333.3333333333 diamonds
+     * Rate: 1,000,000 diamonds = $0.60 USD
+     * 1 USD = 1,000,000 / 0.60 = 1,666,666.6666666667 diamonds
      */
     function crypto_diamonds_per_usd(): float
     {
-        return 800000.0 / 0.60;
+        return 1000000.0 / 0.60;
     }
 }
 
@@ -24,7 +24,7 @@ if (!function_exists('crypto_diamonds_to_usd')) {
         if ($diamonds <= 0) {
             return 0.0;
         }
-        return round(($diamonds * 0.60) / 800000.0, 2);
+        return round(($diamonds * 0.60) / 1000000.0, 2);
     }
 }
 
@@ -381,7 +381,7 @@ if (!function_exists('crypto_extract_fee_percent')) {
 if (!function_exists('crypto_calculate_withdrawal_split')) {
     /**
      * Calculate financial split for crypto withdrawal:
-     * - Rate: 800,000 diamonds = $0.60 USD (133,333,333.33 diamonds = $100 USD)
+     * - Rate: 1,000,000 diamonds = $0.60 USD (166,666,666.67 diamonds = $100 USD)
      * - User balance is debited by the full diamond amount (diamonds not reduced by company fee).
      * - USD Payout has dynamic company fee deducted:
      *   Example (fee_percent: 3, Gross: 100.00 USD):
@@ -470,5 +470,32 @@ if (!function_exists('crypto_calculate_withdrawal_split')) {
             'notify_company_admin' => 1,
             'payment_method_detail' => $paymentMethodDetail,
         ];
+    }
+}
+
+if (!function_exists('crypto_client_usd_mismatch')) {
+    /**
+     * Reject client USDT dollar fields that do not match the current diamond rate.
+     * Missing fields are allowed; the server prices from diamonds.
+     */
+    function crypto_client_usd_mismatch(array $input, array $split): ?string
+    {
+        $checks = [
+            'gross_amount_usd' => 'gross_amount_usd',
+            'net_amount_usd' => 'net_amount_usd',
+            'payout_to_user_usd' => 'payout_to_user_usd',
+            'fee_amount_usd' => 'fee_amount_usd',
+            'company_fee_usd' => 'company_fee_usd',
+            'payout_to_company_usd' => 'payout_to_company_usd',
+        ];
+        foreach ($checks as $key => $splitKey) {
+            if (!isset($input[$key]) || $input[$key] === '' || !is_numeric($input[$key])) {
+                continue;
+            }
+            if (abs((float) $input[$key] - (float) ($split[$splitKey] ?? 0)) > 0.011) {
+                return $key;
+            }
+        }
+        return null;
     }
 }

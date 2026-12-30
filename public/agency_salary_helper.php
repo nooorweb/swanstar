@@ -1,7 +1,7 @@
 <?php
 /**
  * Agency salary helpers:
- * - Host $0.60 / Agent $0.20 / Total $0.80 per 800K diamonds (Host Policy 2026 table)
+ * - Host $0.60 / Agent $0.20 / Total $0.80 per 1M diamonds (Host Policy 2026 table)
  * - Target diamonds are gift coins only: 1 coin = 1 target. Merchant and admin transfers are not target.
  * - Fast batched this/last month diamonds for admin lists
  * - Per-agency host/agent $ zero overrides (reflects on mobile Host/Agent Centre)
@@ -84,21 +84,21 @@ if (!function_exists('agency_target_gift_coin_types')) {
 if (!function_exists('agency_host_salary_usd')) {
     function agency_host_salary_usd(int $diamonds): float
     {
-        return round($diamonds * 0.60 / 800000.0, 2);
+        return round($diamonds * 0.60 / 1000000.0, 2);
     }
 }
 
 if (!function_exists('agency_agent_salary_usd')) {
     function agency_agent_salary_usd(int $diamonds): float
     {
-        return round($diamonds * 0.20 / 800000.0, 2);
+        return round($diamonds * 0.20 / 1000000.0, 2);
     }
 }
 
 if (!function_exists('agency_total_salary_usd')) {
     function agency_total_salary_usd(int $diamonds): float
     {
-        return round($diamonds * 0.80 / 800000.0, 2);
+        return round($diamonds * 0.80 / 1000000.0, 2);
     }
 }
 
@@ -1118,7 +1118,7 @@ if (!function_exists('agency_calculate_unsettled_host_diamonds')) {
         $totalSettled = $adminPaidDiamonds + $collectedDiamonds;
         $pendingHostDiamonds = max(0, $lifetimeHostDiamonds - $totalSettled);
 
-        $commissionUsd = round($pendingHostDiamonds * 0.20 / 800000.0, 2);
+        $commissionUsd = round($pendingHostDiamonds * 0.20 / 1000000.0, 2);
         $diamondsCredited = (int) round($pendingHostDiamonds * 0.20);
 
         return [

@@ -110,7 +110,7 @@ head();
             </label>
         </div>
         <small class="text-muted d-block mt-2 mb-4">
-          Rate: 800,000 host diamonds = $0.20 = 160,000 diamonds credited to <code>diamond_coins</code>.
+          Rate: 1,000,000 host diamonds = $0.20 = 200,000 diamonds credited to <code>diamond_coins</code>.
           Admin-paid host diamonds are excluded from pending.
         </small>
 

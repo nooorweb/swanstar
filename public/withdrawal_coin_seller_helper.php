@@ -539,7 +539,7 @@ if (!function_exists('withdrawal_cs_balance_fields')) {
             'available_balance' => $available,
             'reserved_amount' => $reserved,
             'wallet_balance' => $available + $reserved,
-            'minimum_amount' => withdrawal_minimum_amount(),
+            'minimum_amount' => withdrawal_agent_minimum_amount(),
             'seller_percent' => withdrawal_configured_seller_percent(),
         ];
     }
@@ -2338,6 +2338,20 @@ if (!function_exists('withdrawal_cs_create_pending')) {
         if ($userId <= 0 || $merchantId <= 0 || $amount <= 0) {
             return ['ok' => false, 'message' => 'user_id, merchant_id/seller_id and amount are required'];
         }
+        if (function_exists('withdrawal_validate_minimum')) {
+            $minCheck = withdrawal_validate_minimum($amount, null, 'coin_seller');
+            if (empty($minCheck['ok'])) {
+                return [
+                    'ok' => false,
+                    'message' => $minCheck['message'] ?? 'Withdrawal below minimum',
+                    'code' => $minCheck['code'] ?? 'withdrawal_below_minimum',
+                    'data' => [
+                        'minimum_amount' => $minCheck['min'] ?? withdrawal_agent_minimum_amount(),
+                        'requested_amount' => $amount,
+                    ],
+                ];
+            }
+        }
         if (is_file(__DIR__ . '/user_exchange_helper.php')) {
             require_once __DIR__ . '/user_exchange_helper.php';
         }
@@ -2526,7 +2540,20 @@ if (!function_exists('withdrawal_cs_create_pending')) {
                 ? (float) $catalog['fee_percent']
                 : (crypto_extract_fee_percent($input, 3.0) ?? 3.0);
 
-            $split = crypto_calculate_withdrawal_split($grossUsd, $amount, $storedFeePercent, $minUsd, $network, $userAccount);
+            $split = crypto_calculate_withdrawal_split(0.0, $amount, $storedFeePercent, $minUsd, $network, $userAccount);
+            $usdMismatch = crypto_client_usd_mismatch($input, $split);
+            if ($usdMismatch !== null) {
+                return [
+                    'ok' => false,
+                    'message' => 'USDT amount does not match the current diamond rate',
+                    'code' => 'usdt_rate_mismatch',
+                    'data' => [
+                        'field' => $usdMismatch,
+                        'gross_amount_usd' => $split['gross_amount_usd'],
+                        'requested_diamonds' => $amount,
+                    ],
+                ];
+            }
             if (!$split['is_valid_min']) {
                 return [
                     'ok' => false,

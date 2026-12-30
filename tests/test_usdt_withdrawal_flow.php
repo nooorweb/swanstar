@@ -3,10 +3,10 @@
  * Test Suite: USDT Cryptocurrency Withdrawal Flow
  * Tests:
  * 1. TRC20 and BEP20 Wallet Address Validation (Valid, Invalid, Regex, Base58Check)
- * 2. Exchange Rate Conversion (800,000 diamonds = $0.60 USD)
+ * 2. Exchange Rate Conversion (1,000,000 diamonds = $0.60 USD)
  * 3. 5% Company Fee Split ($100 gross -> $95 user, $5 company)
  * 4. Full diamond debit balance preservation (diamonds not reduced by 5%)
- * 5. Minimum withdrawal amount enforcement ($100 USD / 133,333,334 diamonds)
+ * 5. Minimum withdrawal amount enforcement ($100 USD / 166,666,667 diamonds)
  * 6. Payment method catalog payload & fallback (TRC20, BEP20, min $100, fee 5%)
  * 7. Enrichment and API payload keys preservation across all endpoints
  */
@@ -100,20 +100,25 @@ it("Supports ERC20, Polygon, and Solana networks in catalog", function() {
 // --- SECTION 2: Exchange Rates & Minimum Amount ---
 echo "\n[2] Testing Rate Conversions & Minimum Amounts\n";
 
-it("Calculates host rate: 800,000 diamonds = $0.60 USD (1 USD = 1,333,333.33 diamonds)", function() {
+it("Calculates host rate: 1,000,000 diamonds = $0.60 USD (1 USD = 1,666,666.67 diamonds)", function() {
     $rate = crypto_diamonds_per_usd();
-    $expected = 800000 / 0.60;
+    $expected = 1000000 / 0.60;
     return abs($rate - $expected) < 0.0001;
 });
 
 it("Converts diamonds to USD correctly", function() {
-    $usd = crypto_diamonds_to_usd(800000);
+    $usd = crypto_diamonds_to_usd(1000000);
     return abs($usd - 0.60) < 0.001;
 });
 
-it("Calculates minimum $100 USD = 133,333,333.33 diamonds", function() {
+it("Converts 200,000,000 diamonds to $120.00 USD", function() {
+    $usd = crypto_diamonds_to_usd(200000000);
+    return abs($usd - 120.00) < 0.001;
+});
+
+it("Calculates minimum $100 USD = 166,666,666.67 diamonds", function() {
     $minDiamonds = crypto_usd_to_diamonds(100.0);
-    return abs($minDiamonds - 133333333.3333) < 0.01;
+    return abs($minDiamonds - 166666666.6667) < 0.01;
 });
 
 // --- SECTION 3: Dynamic Company Fee Split Calculation ---
@@ -157,10 +162,10 @@ it("Supports 0% fee (0 means no company fee, full USD to user wallet)", function
 });
 
 it("Preserves full diamond debit (diamonds are NOT discounted by fee)", function() {
-    // If user requests 133,333,334 diamonds ($100 USD):
-    // diamonds_debited must be the full 133,333,334
-    $split = crypto_calculate_withdrawal_split(0.0, 133333334, 3.0, 100.0);
-    return ((float)$split['diamonds_debited']) === 133333334.0 &&
+    // If user requests 166,666,667 diamonds ($100 USD):
+    // diamonds_debited must be the full 166,666,667
+    $split = crypto_calculate_withdrawal_split(0.0, 166666667, 3.0, 100.0);
+    return ((float)$split['diamonds_debited']) === 166666667.0 &&
            $split['gross_amount_usd'] >= 100.0 &&
            $split['payout_to_user_usd'] >= 97.0 &&
            $split['company_fee_usd'] >= 3.0;
@@ -171,9 +176,20 @@ it("Rejects withdrawal when gross amount USD is less than min_amount_usd ($50 < 
     return $split['is_valid_min'] === false && $split['gross_amount_usd'] === 50.0;
 });
 
-it("Rejects withdrawal when diamond amount is less than $100 equivalent (66,666,666 diamonds)", function() {
-    $split = crypto_calculate_withdrawal_split(0.0, 66666666, 3.0, 100.0);
+it("Rejects withdrawal when diamond amount is less than $100 equivalent (83,333,333 diamonds)", function() {
+    $split = crypto_calculate_withdrawal_split(0.0, 83333333, 3.0, 100.0);
     return $split['is_valid_min'] === false && $split['gross_amount_usd'] < 100.0;
+});
+
+it("Rejects client USDT gross that still uses the old 800k rate", function() {
+    $split = crypto_calculate_withdrawal_split(0.0, 200000000, 3.0, 100.0);
+    $mismatch = crypto_client_usd_mismatch(['gross_amount_usd' => 150.00], $split);
+    return $split['gross_amount_usd'] === 120.0 && $mismatch === 'gross_amount_usd';
+});
+
+it("Accepts client USDT gross priced at 1,000,000 diamonds = $0.60", function() {
+    $split = crypto_calculate_withdrawal_split(0.0, 200000000, 3.0, 100.0);
+    return crypto_client_usd_mismatch(['gross_amount_usd' => 120.00], $split) === null;
 });
 
 // --- SECTION 4: Catalog Method & Fallback ---
@@ -257,7 +273,7 @@ it("Enriches withdrawal request row with all required crypto and fee keys", func
     $row = [
         'id' => 456,
         'user_id' => 101,
-        'amount' => 133333334,
+        'amount' => 166666667,
         'bank_id' => 12,
         'network' => 'TRC20',
         'wallet_address' => 'TMuA6YqfCeX8EhbfYEg5y7S4DqzSJireY9',
