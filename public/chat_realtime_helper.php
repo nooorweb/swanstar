@@ -1819,6 +1819,15 @@ if (!function_exists('chat_can_send_dm_by_level')) {
             return ['ok' => true, 'exempt' => true];
         }
 
+        // Active coin seller on either side: Wallet Message has no level gate.
+        if ($receiverId > 0 && is_file(__DIR__ . '/coin_seller_helpers.php')) {
+            require_once __DIR__ . '/coin_seller_helpers.php';
+            if (function_exists('coin_seller_dm_bypass')
+                && coin_seller_dm_bypass($conn, $senderId, $receiverId)) {
+                return ['ok' => true, 'exempt' => true];
+            }
+        }
+
         $level = chat_dm_effective_send_level($conn, $senderId);
         $min = chat_dm_min_send_level();
         if ($level < $min) {

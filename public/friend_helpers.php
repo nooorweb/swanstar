@@ -163,9 +163,37 @@ if (!function_exists('friend_are_friends')) {
     }
 }
 
+if (!function_exists('friend_users_blocked')) {
+    function friend_users_blocked(mysqli $conn, int $userA, int $userB): bool
+    {
+        if ($userA <= 0 || $userB <= 0 || $userA === $userB) {
+            return false;
+        }
+        try {
+            $stmt = $conn->prepare('
+                SELECT 1 FROM chat_blocked_users
+                WHERE (user_id = ? AND blocked_user_id = ?)
+                   OR (user_id = ? AND blocked_user_id = ?)
+                LIMIT 1
+            ');
+            if (!$stmt) {
+                return false;
+            }
+            $stmt->bind_param('iiii', $userA, $userB, $userB, $userA);
+            $stmt->execute();
+            $blocked = $stmt->get_result()->fetch_assoc() !== null;
+            $stmt->close();
+            return $blocked;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+}
+
 if (!function_exists('friend_can_send_dm')) {
     /**
-     * Mutual friends or active CP partners; protected system peers are exempt.
+     * Mutual friends, active CP partners, or active coin-seller DMs.
+     * Protected system peers are exempt. Blocked pairs cannot chat.
      */
     function friend_can_send_dm(mysqli $conn, int $senderId, int $receiverId): bool
     {
@@ -177,6 +205,16 @@ if (!function_exists('friend_can_send_dm')) {
             if (function_exists('chat_is_protected_system_peer')
                 && (chat_is_protected_system_peer($conn, $senderId)
                     || chat_is_protected_system_peer($conn, $receiverId))) {
+                return true;
+            }
+        }
+        if (friend_users_blocked($conn, $senderId, $receiverId)) {
+            return false;
+        }
+        if (is_file(__DIR__ . '/coin_seller_helpers.php')) {
+            require_once __DIR__ . '/coin_seller_helpers.php';
+            if (function_exists('coin_seller_dm_bypass')
+                && coin_seller_dm_bypass($conn, $senderId, $receiverId)) {
                 return true;
             }
         }

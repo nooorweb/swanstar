@@ -539,6 +539,45 @@ if (!function_exists('coin_seller_is_active')) {
     }
 }
 
+if (!function_exists('coin_seller_is_active_dm_party')) {
+    /**
+     * Active coin seller for Wallet Message / DM bypass.
+     * merchant=1 is required: seller_type defaults to 'normal' for every user.
+     */
+    function coin_seller_is_active_dm_party(mysqli $conn, int $userId): bool
+    {
+        if ($userId <= 0) {
+            return false;
+        }
+        try {
+            $stmt = $conn->prepare('SELECT merchant, seller_status FROM users WHERE id = ? LIMIT 1');
+            if (!$stmt) {
+                return false;
+            }
+            $stmt->bind_param('i', $userId);
+            $stmt->execute();
+            $row = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+            if (!$row) {
+                return false;
+            }
+            return intval($row['merchant'] ?? 0) === 1
+                && coin_seller_normalize_status($row['seller_status'] ?? 'active') !== 'suspended';
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+}
+
+if (!function_exists('coin_seller_dm_bypass')) {
+    /** True when either side of a 1:1 chat is an active coin seller. */
+    function coin_seller_dm_bypass(mysqli $conn, int $userA, int $userB): bool
+    {
+        return coin_seller_is_active_dm_party($conn, $userA)
+            || coin_seller_is_active_dm_party($conn, $userB);
+    }
+}
+
 /**
  * Can seller give coins to target user?
  * Returns ['ok'=>bool, 'message'=>string, 'mode'=>'user'|'seller']
@@ -1191,6 +1230,7 @@ if (!function_exists('coin_seller_list_fields')) {
             'coins_wallet_name' => $typeLabel,
             'coins_wallet_balance' => $balance,
             'merchant_coins' => $balance,
+            'seller_coins' => $balance,
             'stock' => $balance,
             'exchange_balance' => $exBal,
             'exchange_pin_set' => $pinSet,
@@ -1246,6 +1286,15 @@ if (!function_exists('coin_seller_public_row')) {
         }
 
         $uniqueUserId = !empty($row['unique_user_id']) ? (string)$row['unique_user_id'] : (string)$row['id'];
+        $isIdChanged = 0;
+        if (!function_exists('unique_id_display_fields') && is_file(__DIR__ . '/unique_id_history_helpers.php')) {
+            require_once __DIR__ . '/unique_id_history_helpers.php';
+        }
+        if (function_exists('unique_id_display_fields')) {
+            $isIdChanged = (int) (unique_id_display_fields((int) $row['id'], $row['unique_user_id'] ?? '')['is_id_changed'] ?? 0);
+        } elseif ($uniqueUserId !== '' && $uniqueUserId !== (string) $row['id']) {
+            $isIdChanged = 1;
+        }
         $displayName = trim((string)($row['name'] ?? '')) !== '' ? (string)$row['name'] : (string)($row['username'] ?? '');
         $typeLabel = coin_seller_type_label($type);
 
@@ -1259,9 +1308,10 @@ if (!function_exists('coin_seller_public_row')) {
         }
 
         return array_merge($list, [
-            'id' => (string)$row['id'],
+            'id' => (int)$row['id'],
             'user_id' => (int)$row['id'],
             'unique_user_id' => $uniqueUserId,
+            'is_id_changed' => $isIdChanged,
             'username' => (string)($row['username'] ?? ''),
             'name' => $displayName,
             'email' => (string)($row['email'] ?? ''),
@@ -1289,6 +1339,7 @@ if (!function_exists('coin_seller_public_row')) {
             'coins_wallet_balance' => $coinsBalance,
             'merchant_coins' => $coinsBalance,
             'agency_coins' => $coinsBalance,
+            'seller_coins' => $coinsBalance,
             'stock' => $coinsBalance,
             'exchange_balance' => $exBal,
             'exchange_pin_set' => $pinSet,
