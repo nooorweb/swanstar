@@ -239,6 +239,8 @@ if (!function_exists('mall_bust_catalog_cache')) {
         }
         api_cache_delete(api_cache_key('mall_items', ['host' => $_SERVER['HTTP_HOST'] ?? '']));
         api_cache_delete(api_cache_key('mall_items', ['host' => 'swanstarvoice.online']));
+        api_cache_delete(api_cache_key('mall_items', ['host' => $_SERVER['HTTP_HOST'] ?? '', 'v' => 'vis_rh_v1']));
+        api_cache_delete(api_cache_key('mall_items', ['host' => 'swanstarvoice.online', 'v' => 'vis_rh_v1']));
     }
 }
 

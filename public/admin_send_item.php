@@ -45,13 +45,6 @@ $days = (int) ($req['days'] ?? 7);
 $sent_by_admin_id = (int) ($req['sent_by_admin_id'] ?? $req['actor_user_id'] ?? $req['admin_id'] ?? 0);
 $sent_by_role = (string) ($req['sent_by_role'] ?? '');
 
-// For testing without POST data
-if ($user_id_raw === '' && $item_id == 0 && isset($_GET['test'])) {
-    $user_id_raw = trim((string) ($_GET['user_id'] ?? ''));
-    $item_id = (int) ($_GET['item_id'] ?? 0);
-    $days = (int) ($_GET['days'] ?? 7);
-}
-
 // Validate input
 if ($user_id_raw === '' || $user_id_raw === '0') {
     echo json_encode(["status" => "error", "message" => "Invalid User ID"]);
@@ -64,19 +57,51 @@ if ($item_id <= 0) {
 }
 
 $flutterActor = null;
-$webAdminRow = ($sent_by_admin_id > 0) ? admin_staff_fetch($conn, $sent_by_admin_id) : null;
-$flutterStaffKeys = [];
-if ($sent_by_admin_id > 0 && flutter_staff_bearer_ok()) {
-    $flutterStaffKeys = flutter_staff_role_keys($conn, $sent_by_admin_id);
+$isFlutterMallStaff = false;
+$sessionAdminId = (int) ($_SESSION['user_id'] ?? 0);
+$webAdminRow = ($sessionAdminId > 0) ? admin_staff_fetch($conn, $sessionAdminId) : null;
+$isWebAdminSession = false;
+if ($webAdminRow && (!isset($webAdminRow['is_active']) || (int) $webAdminRow['is_active'] === 1)) {
+    $role = admin_staff_role($webAdminRow);
+    $isWebAdminSession = admin_staff_has_key($conn, $webAdminRow, 'mall_send')
+        || admin_staff_has_key($conn, $webAdminRow, 'mall')
+        || in_array($role, ['admin', 'super_admin', 'sub_admin', 'assistant_manager', 'manager'], true);
 }
-$isFlutterMallStaff = $flutterStaffKeys !== [] && count(array_intersect(
-    $flutterStaffKeys,
-    ['manager', 'assistant_manager', 'super_admin', 'admin']
-)) > 0;
-// App staff uses users.id. Web mall_send uses admins.id + Bearer.
-// If the numeric id exists in BOTH tables, prefer Flutter staff so Manager/AM
-// are not checked against the wrong admins row (HTTP 403).
-if ($isFlutterMallStaff) {
+
+if ($isWebAdminSession) {
+    // Authenticated Web Admin session — ignore any spoofed posted sent_by_admin_id
+    $sent_by_admin_id = (int) $webAdminRow['id'];
+    if ($sent_by_role === '') {
+        $sent_by_role = admin_staff_role($webAdminRow);
+    }
+    if (is_file(__DIR__ . '/unique_id_history_helpers.php')) {
+        require_once __DIR__ . '/unique_id_history_helpers.php';
+    }
+    if (function_exists('unique_id_resolve_user_id')) {
+        $user_id = unique_id_resolve_user_id($conn, $user_id_raw);
+    }
+    if ($user_id <= 0 && ctype_digit($user_id_raw)) {
+        $user_id = (int) $user_id_raw;
+    }
+    if ($user_id <= 0) {
+        echo json_encode(["status" => "error", "message" => "User not found"]);
+        exit;
+    }
+    admin_staff_require_user($conn, $webAdminRow, (int) $user_id);
+} else {
+    // Flutter in-app staff requires valid Bearer token + actor user_id with staff role
+    $flutterStaffKeys = [];
+    if ($sent_by_admin_id > 0 && flutter_staff_bearer_ok()) {
+        $flutterStaffKeys = flutter_staff_role_keys($conn, $sent_by_admin_id);
+    }
+    $hasFlutterMallRole = $flutterStaffKeys !== [] && count(array_intersect(
+        $flutterStaffKeys,
+        ['manager', 'assistant_manager', 'super_admin', 'admin']
+    )) > 0;
+    if (!$hasFlutterMallRole) {
+        admin_staff_deny('Admin authentication required', 401);
+    }
+    $isFlutterMallStaff = true;
     $flutterActor = flutter_staff_require_actor(
         $conn,
         [
@@ -96,33 +121,6 @@ if ($isFlutterMallStaff) {
     $sent_by_admin_id = (int) $flutterActor['user']['id'];
     if ($sent_by_role === '') {
         $sent_by_role = $flutterActor['staff_key'];
-    }
-} else {
-    $sent_by_admin_id = admin_staff_resolve_id($sent_by_admin_id);
-    if (function_exists('unique_id_resolve_user_id')) {
-        require_once __DIR__ . '/unique_id_history_helpers.php';
-        $user_id = unique_id_resolve_user_id($conn, $user_id_raw);
-    }
-    if ($user_id <= 0 && ctype_digit($user_id_raw)) {
-        $user_id = (int) $user_id_raw;
-    }
-    if ($user_id <= 0) {
-        echo json_encode(["status" => "error", "message" => "User not found"]);
-        exit;
-    }
-    if ($sent_by_admin_id > 0) {
-        $mallAdmin = admin_staff_fetch($conn, $sent_by_admin_id);
-        if (!$mallAdmin || (isset($mallAdmin['is_active']) && (int) $mallAdmin['is_active'] === 0)) {
-            admin_staff_deny('Admin not found or insufficient privileges');
-        }
-        $role = admin_staff_role($mallAdmin);
-        $mallOk = admin_staff_has_key($conn, $mallAdmin, 'mall_send')
-            || admin_staff_has_key($conn, $mallAdmin, 'mall')
-            || in_array($role, ['admin', 'super_admin', 'sub_admin', 'assistant_manager', 'manager'], true);
-        if (!$mallOk) {
-            admin_staff_deny('Admin not found or insufficient privileges');
-        }
-        admin_staff_require_user($conn, $mallAdmin, (int) $user_id);
     }
 }
 
@@ -159,7 +157,7 @@ try {
     }
     
     $item_data = $item_res->fetch_assoc();
-    if (!empty($isFlutterMallStaff) && (int) ($item_data['is_visible'] ?? 1) !== 1) {
+    if (!$isWebAdminSession && ((int) ($item_data['is_visible'] ?? 1) !== 1 || strtolower((string) ($item_data['status'] ?? 'active')) !== 'active')) {
         throw new Exception("This item is not available");
     }
     

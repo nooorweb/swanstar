@@ -68,67 +68,70 @@ if (!in_array($action, $valid_actions)) {
     ]);
 }
 
-$readActions = ['get_item', 'get_all_items', 'get_categories'];
-$flutterCatalogOk = false;
-$webAdminRow = ($admin_id > 0) ? admin_staff_fetch($conn, $admin_id) : null;
-$flutterStaffKeys = [];
-if ($admin_id > 0 && flutter_staff_bearer_ok()) {
-    $flutterStaffKeys = flutter_staff_role_keys($conn, $admin_id);
+if (session_status() === PHP_SESSION_NONE) {
+    @session_start();
 }
-$isFlutterMallStaff = $flutterStaffKeys !== [] && count(array_intersect(
-    $flutterStaffKeys,
-    ['manager', 'assistant_manager', 'super_admin', 'admin']
-)) > 0;
-if ($isFlutterMallStaff && in_array($action, $readActions, true)) {
-    try {
-        flutter_staff_require_actor(
-            $conn,
-            ['actor_user_id' => $admin_id, 'admin_id' => $admin_id],
-            ['manager', 'assistant_manager', 'super_admin', 'admin'],
-            ''
-        );
-        $flutterCatalogOk = true;
-    } catch (Throwable $e) {
-        $flutterCatalogOk = false;
-    }
-} elseif (
-    !$webAdminRow
-    && flutter_staff_bearer_ok()
-    && $admin_id > 0
-    && in_array($action, $readActions, true)
-) {
-    try {
-        flutter_staff_require_actor(
-            $conn,
-            ['actor_user_id' => $admin_id, 'admin_id' => $admin_id],
-            ['manager', 'assistant_manager', 'super_admin', 'admin'],
-            ''
-        );
-        $flutterCatalogOk = true;
-    } catch (Throwable $e) {
-        $flutterCatalogOk = false;
+
+$readActions = ['get_item', 'get_all_items', 'get_categories'];
+$needed = in_array($action, $readActions, true) ? 'mall_send' : 'mall';
+
+// Web admin status comes ONLY from the authenticated PHP session (never spoofable POST/GET admin_id)
+$sessionAdminId = (int) ($_SESSION['user_id'] ?? 0);
+$webAdminRow = ($sessionAdminId > 0) ? admin_staff_fetch($conn, $sessionAdminId) : null;
+$isWebAdminSession = false;
+if ($webAdminRow && (!isset($webAdminRow['is_active']) || (int) $webAdminRow['is_active'] === 1)) {
+    $role = admin_staff_role($webAdminRow);
+    $isWebAdminSession = admin_staff_has_key($conn, $webAdminRow, $needed)
+        || admin_staff_has_key($conn, $webAdminRow, 'mall')
+        || admin_staff_has_key($conn, $webAdminRow, 'mall_send')
+        || in_array($role, ['admin', 'super_admin', 'sub_admin', 'assistant_manager', 'manager'], true);
+}
+
+if ($isWebAdminSession) {
+    $admin_id = (int) $webAdminRow['id'];
+} else {
+    $webAdminRow = null;
+}
+
+if (!in_array($action, $readActions, true) && !$isWebAdminSession) {
+    logMallManagement('error', 'Admin authentication required for write action', ['action' => $action, 'admin_id' => $admin_id]);
+    respondMall([
+        "status" => "error",
+        "message" => "Admin authentication required"
+    ], 401);
+}
+
+$flutterCatalogOk = false;
+if (!$isWebAdminSession && in_array($action, $readActions, true) && $admin_id > 0 && flutter_staff_bearer_ok()) {
+    $flutterStaffKeys = flutter_staff_role_keys($conn, $admin_id);
+    $isFlutterMallStaff = $flutterStaffKeys !== [] && count(array_intersect(
+        $flutterStaffKeys,
+        ['manager', 'assistant_manager', 'super_admin', 'admin']
+    )) > 0;
+    if ($isFlutterMallStaff) {
+        try {
+            flutter_staff_require_actor(
+                $conn,
+                ['actor_user_id' => $admin_id, 'admin_id' => $admin_id],
+                ['manager', 'assistant_manager', 'super_admin', 'admin'],
+                ''
+            );
+            $flutterCatalogOk = true;
+        } catch (Throwable $e) {
+            $flutterCatalogOk = false;
+        }
     }
 }
 
-// ✅ Verify admin privileges (OPTIONAL: Only checks if an admin_id is actually sent)
-if ($admin_id > 0 && !$flutterCatalogOk) {
-    $needed = in_array($action, $readActions, true) ? 'mall_send' : 'mall';
-    $admin = admin_staff_fetch($conn, $admin_id);
-    $role = $admin ? admin_staff_role($admin) : '';
-    $allowed = $admin && ((int) ($admin['is_active'] ?? 1) === 1) && (
-        admin_staff_has_key($conn, $admin, $needed)
-        || admin_staff_has_key($conn, $admin, 'mall')
-        || admin_staff_has_key($conn, $admin, 'mall_send')
-        || in_array($role, ['admin', 'super_admin', 'sub_admin', 'assistant_manager', 'manager'], true)
-    );
-    if (!$allowed) {
-        logMallManagement('error', 'Admin not found or insufficient privileges', ['admin_id' => $admin_id, 'action' => $action]);
-        respondMall([
-            "status" => "error", 
-            "message" => "Admin not found or insufficient privileges"
-        ]);
-    }
+if ($admin_id > 0 && !$isWebAdminSession && !$flutterCatalogOk) {
+    logMallManagement('error', 'Admin not found or insufficient privileges', ['admin_id' => $admin_id, 'action' => $action]);
+    respondMall([
+        "status" => "error",
+        "message" => "Admin not found or insufficient privileges"
+    ], 403);
 }
+
+$hideHidden = !$isWebAdminSession;
 
 /**
  * Handle file upload for mall items
@@ -571,8 +574,14 @@ try {
             $result = $get_stmt->get_result();
             
             if ($result->num_rows > 0) {
-                logMallManagement('info', 'Mall item retrieved successfully', ['item_id' => $item_id]);
                 $item_data = $result->fetch_assoc();
+                if ($hideHidden && ((int) ($item_data['is_visible'] ?? 1) !== 1 || strtolower((string) ($item_data['status'] ?? 'active')) !== 'active')) {
+                    respondMall([
+                        "status" => "error",
+                        "message" => "This item is not available"
+                    ]);
+                }
+                logMallManagement('info', 'Mall item retrieved successfully', ['item_id' => $item_id]);
                 respondMall([
                     "status" => "success",
                     "message" => "Mall item retrieved successfully",
@@ -601,36 +610,31 @@ try {
             $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 50;
             $offset = isset($_POST['offset']) ? intval($_POST['offset']) : 0;
             
-            $query = "SELECT * FROM mall_items WHERE 1=1";
-            $params = [];
-            $types = "";
-            $hideHidden = !empty($flutterCatalogOk) || empty($webAdminRow);
+            $whereSql = " WHERE 1=1";
+            $filterParams = [];
+            $filterTypes = "";
             if ($hideHidden) {
-                $query .= " AND COALESCE(is_visible, 1) = 1 AND status = 'active'";
+                $whereSql .= " AND COALESCE(is_visible, 1) = 1 AND status = 'active'";
             }
             
             if (!empty($category_filter)) {
-                $query .= " AND category = ?";
-                $params[] = $category_filter;
-                $types .= "s";
+                $whereSql .= " AND category = ?";
+                $filterParams[] = $category_filter;
+                $filterTypes .= "s";
             }
             
             if (!empty($status_filter)) {
-                $query .= " AND status = ?";
-                $params[] = $status_filter;
-                $types .= "s";
+                $whereSql .= " AND status = ?";
+                $filterParams[] = $status_filter;
+                $filterTypes .= "s";
             }
             
-            $query .= " ORDER BY created_at DESC LIMIT ? OFFSET ?";
-            $params[] = $limit;
-            $params[] = $offset;
-            $types .= "ii";
+            $query = "SELECT * FROM mall_items" . $whereSql . " ORDER BY created_at DESC LIMIT ? OFFSET ?";
+            $params = array_merge($filterParams, [$limit, $offset]);
+            $types = $filterTypes . "ii";
             
             $get_all_stmt = $conn->prepare($query);
-            
-            if (!empty($params)) {
-                $get_all_stmt->bind_param($types, ...$params);
-            }
+            $get_all_stmt->bind_param($types, ...$params);
             
             $get_all_stmt->execute();
             $result = $get_all_stmt->get_result();
@@ -641,13 +645,13 @@ try {
             }
             
             // Get total count for pagination
-            $count_query = "SELECT COUNT(*) as total FROM mall_items WHERE 1=1";
-            if (!empty($hideHidden)) $count_query .= " AND COALESCE(is_visible, 1) = 1 AND status = 'active'";
-            if (!empty($category_filter)) $count_query .= " AND category = '$category_filter'";
-            if (!empty($status_filter)) $count_query .= " AND status = '$status_filter'";
-            
-            $count_result = $conn->query($count_query);
-            $total_count = $count_result->fetch_assoc()['total'];
+            $count_query = "SELECT COUNT(*) as total FROM mall_items" . $whereSql;
+            $count_stmt = $conn->prepare($count_query);
+            if (!empty($filterParams)) {
+                $count_stmt->bind_param($filterTypes, ...$filterParams);
+            }
+            $count_stmt->execute();
+            $total_count = $count_stmt->get_result()->fetch_assoc()['total'];
             
             echo json_encode([
                 "status" => "success",
@@ -667,12 +671,14 @@ try {
 
         case 'get_categories':
             // ✅ Get all categories with item counts
+            $catWhere = $hideHidden ? " WHERE COALESCE(is_visible, 1) = 1 AND status = 'active'" : "";
             $categories_stmt = $conn->prepare("
                 SELECT 
                     category,
                     COUNT(*) as item_count,
                     SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active_count
                 FROM mall_items 
+                {$catWhere}
                 GROUP BY category 
                 ORDER BY category
             ");
