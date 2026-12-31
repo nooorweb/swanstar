@@ -313,6 +313,11 @@ try {
             require_once __DIR__ . '/user_tag_helper.php';
             user_tag_ensure_image_column($conn);
         }
+        $normTagKey = static function (string $s): string {
+            $n = strtolower(trim((string) preg_replace('/[_\-\s]+/', ' ', $s)));
+            return $n === 'manger' ? 'manager' : $n;
+        };
+        $seenTagKeys = [];
         $tagStmt = $conn->prepare('SELECT tag_name, tag_image FROM user_tags WHERE user_id = ? ORDER BY id DESC');
         if (!$tagStmt) {
             $tagStmt = $conn->prepare('SELECT tag_name FROM user_tags WHERE user_id = ? ORDER BY id DESC');
@@ -323,6 +328,10 @@ try {
                 $tagRes = $tagStmt->get_result();
                 while ($tagRow = $tagRes->fetch_assoc()) {
                     $name = (string) ($tagRow['tag_name'] ?? '');
+                    $k = $normTagKey($name);
+                    if ($k !== '') {
+                        $seenTagKeys[$k] = true;
+                    }
                     $user_data['tags'][] = $name;
                     $rawImg = trim((string) ($tagRow['tag_image'] ?? ''));
                     if ($rawImg === '' && function_exists('user_tag_get_default_image')) {
@@ -349,7 +358,9 @@ try {
                 $chosenImg = $rolePng ?? $tagUrl;
                 if ($chosenImg) {
                     $rName = (string)($role['name'] ?? 'Role');
-                    if (!in_array($rName, $user_data['tags'], true)) {
+                    $rk = $normTagKey($rName);
+                    if ($rk !== '' && !isset($seenTagKeys[$rk])) {
+                        $seenTagKeys[$rk] = true;
                         $user_data['tags'][] = $rName;
                         $user_data['tag_items'][] = [
                             'name' => $rName,
@@ -368,7 +379,8 @@ try {
 
         // Also add Agency Tag (horizontal animated tag) to tag_items if user owns an agency
         if (!empty($agencyInfo['has_agency']) && !empty($agencyInfo['agency_tag_url'])) {
-            if (!in_array('Agency', $user_data['tags'], true)) {
+            if (!isset($seenTagKeys['agency'])) {
+                $seenTagKeys['agency'] = true;
                 $user_data['tags'][] = 'Agency';
                 $user_data['tag_items'][] = [
                     'name' => 'Agency',

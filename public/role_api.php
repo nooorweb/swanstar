@@ -172,9 +172,35 @@ try {
                     @unlink($p);
                 }
             }
+            $delRoleName = '';
+            $delRoleRes = $conn->query("SELECT name FROM roles WHERE id = {$id} LIMIT 1");
+            if ($delRoleRes && ($delRoleRow = $delRoleRes->fetch_assoc())) {
+                $delRoleName = (string) ($delRoleRow['name'] ?? '');
+            }
+            $affectedUids = [];
+            $affRes = $conn->query("SELECT DISTINCT user_id FROM user_roles WHERE role_id = {$id}");
+            while ($affRes && ($affRow = $affRes->fetch_assoc())) {
+                $affectedUids[] = (int) ($affRow['user_id'] ?? 0);
+            }
             $conn->query("DELETE FROM role_assets WHERE role_id = {$id}");
             $conn->query("DELETE FROM user_roles WHERE role_id = {$id}");
             $conn->query("DELETE FROM roles WHERE id = {$id}");
+            if ($delRoleName !== '' && $affectedUids) {
+                try {
+                    if (!function_exists('user_tag_remove_staff_role') && is_file(__DIR__ . '/user_tag_helper.php')) {
+                        require_once __DIR__ . '/user_tag_helper.php';
+                    }
+                    if (function_exists('user_tag_remove_staff_role')) {
+                        foreach ($affectedUids as $affectedUid) {
+                            if ($affectedUid > 0) {
+                                user_tag_remove_staff_role($conn, $affectedUid, $delRoleName);
+                            }
+                        }
+                    }
+                } catch (Throwable $tagErr) {
+                    error_log('role_api delete tag sync error: ' . $tagErr->getMessage());
+                }
+            }
             echo jok('Deleted');
             break;
 
@@ -225,6 +251,36 @@ try {
             $added = $stmt->affected_rows > 0;
             $stmt->close();
             $roles = user_role_fetch_for_user($conn, $uid);
+            try {
+                if (!function_exists('user_tag_sync_staff_role') && is_file(__DIR__ . '/user_tag_helper.php')) {
+                    require_once __DIR__ . '/user_tag_helper.php';
+                }
+                if (function_exists('user_tag_sync_staff_role')) {
+                    $syncRoleName = '';
+                    foreach ($roles as $rItem) {
+                        if ((int) ($rItem['id'] ?? 0) === $rid) {
+                            $syncRoleName = (string) ($rItem['name'] ?? '');
+                            break;
+                        }
+                    }
+                    if ($syncRoleName === '') {
+                        $rNameStmt = $conn->prepare('SELECT name FROM roles WHERE id = ? LIMIT 1');
+                        if ($rNameStmt) {
+                            $rNameStmt->bind_param('i', $rid);
+                            $rNameStmt->execute();
+                            if ($rNameRow = $rNameStmt->get_result()->fetch_assoc()) {
+                                $syncRoleName = (string) ($rNameRow['name'] ?? '');
+                            }
+                            $rNameStmt->close();
+                        }
+                    }
+                    if ($syncRoleName !== '') {
+                        user_tag_sync_staff_role($conn, $uid, $syncRoleName);
+                    }
+                }
+            } catch (Throwable $tagErr) {
+                error_log('role_api assign tag sync error: ' . $tagErr->getMessage());
+            }
             if ($added) {
                 try {
                     require_once __DIR__ . '/admin_notification_helper.php';
@@ -270,6 +326,16 @@ try {
             $stmt->bind_param('ii', $uid, $rid);
             $stmt->execute();
             $stmt->close();
+            try {
+                if (!function_exists('user_tag_remove_staff_role') && is_file(__DIR__ . '/user_tag_helper.php')) {
+                    require_once __DIR__ . '/user_tag_helper.php';
+                }
+                if (function_exists('user_tag_remove_staff_role') && $roleName !== '') {
+                    user_tag_remove_staff_role($conn, $uid, $roleName);
+                }
+            } catch (Throwable $tagErr) {
+                error_log('role_api unassign tag sync error: ' . $tagErr->getMessage());
+            }
             try {
                 require_once __DIR__ . '/admin_notification_helper.php';
                 if (function_exists('admin_notify_staff_role_unassigned')) {

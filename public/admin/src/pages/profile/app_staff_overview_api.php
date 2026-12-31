@@ -1199,6 +1199,26 @@ if ($asoAction === 'reset_country_roles') {
         }
         $logStmt->close();
 
+        $affectedRows = [];
+        $affStmt = $conn->prepare("
+            SELECT ur.user_id, r.name AS role_name
+            FROM user_roles ur
+            INNER JOIN users u ON u.id = ur.user_id
+            INNER JOIN roles r ON r.id = ur.role_id
+            WHERE LOWER(TRIM(COALESCE(u.country, ''))) = LOWER(?)
+              AND r.name IN ('Manager', 'Super Admin', 'Admin', 'Assistant Manager', 'BD')
+        ");
+        if ($affStmt) {
+            $affStmt->bind_param('s', $country);
+            if ($affStmt->execute()) {
+                $affRes = $affStmt->get_result();
+                while ($affRow = $affRes->fetch_assoc()) {
+                    $affectedRows[] = $affRow;
+                }
+            }
+            $affStmt->close();
+        }
+
         $delStmt = $conn->prepare("
             DELETE ur
             FROM user_roles ur
@@ -1220,6 +1240,22 @@ if ($asoAction === 'reset_country_roles') {
         $delStmt->close();
 
         $conn->commit();
+
+        if ($affectedRows) {
+            try {
+                $tagHelper = __DIR__ . '/../../../../user_tag_helper.php';
+                if (!function_exists('user_tag_remove_staff_role') && is_file($tagHelper)) {
+                    require_once $tagHelper;
+                }
+                if (function_exists('user_tag_remove_staff_role')) {
+                    foreach ($affectedRows as $affRow) {
+                        user_tag_remove_staff_role($conn, (int) ($affRow['user_id'] ?? 0), (string) ($affRow['role_name'] ?? ''));
+                    }
+                }
+            } catch (Throwable $tagErr) {
+                error_log('country reset tag cleanup error: ' . $tagErr->getMessage());
+            }
+        }
     } catch (Throwable $e) {
         $conn->rollback();
         throw $e;

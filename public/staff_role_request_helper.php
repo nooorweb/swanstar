@@ -82,6 +82,16 @@ function staff_role_grant(mysqli $conn, int $actorId, int $targetId, string $act
     $stmt->bind_param('iiis', $targetId, $roleId, $actorId, $actorRole);
     $stmt->execute();
     $stmt->close();
+    try {
+        if (!function_exists('user_tag_sync_staff_role') && is_file(__DIR__ . '/user_tag_helper.php')) {
+            require_once __DIR__ . '/user_tag_helper.php';
+        }
+        if (function_exists('user_tag_sync_staff_role')) {
+            user_tag_sync_staff_role($conn, $targetId, $label);
+        }
+    } catch (Throwable $tagErr) {
+        error_log('staff_role_grant tag sync error: ' . $tagErr->getMessage());
+    }
     if ($role === 'bd') {
         flutter_staff_sync_bd_developer($conn, $targetId, $actorId);
     }

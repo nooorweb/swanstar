@@ -1546,6 +1546,16 @@ if (!function_exists('flutter_staff_assign_role')) {
         $existing = $chk->get_result()->fetch_assoc();
         $chk->close();
         if ($existing) {
+            try {
+                if (!function_exists('user_tag_sync_staff_role') && is_file(__DIR__ . '/user_tag_helper.php')) {
+                    require_once __DIR__ . '/user_tag_helper.php';
+                }
+                if (function_exists('user_tag_sync_staff_role')) {
+                    user_tag_sync_staff_role($conn, $targetId, flutter_staff_role_label($targetKey));
+                }
+            } catch (Throwable $tagErr) {
+                error_log('flutter_staff_assign_role tag sync error: ' . $tagErr->getMessage());
+            }
             $label = flutter_staff_role_label($targetKey);
             return ['ok' => true, 'http' => 200, 'message' => $label . ' is already assigned', 'already' => true];
         }
@@ -1558,6 +1568,16 @@ if (!function_exists('flutter_staff_assign_role')) {
         $ins->close();
         if (!$ok) {
             return ['ok' => false, 'http' => 500, 'message' => 'Failed to assign role'];
+        }
+        try {
+            if (!function_exists('user_tag_sync_staff_role') && is_file(__DIR__ . '/user_tag_helper.php')) {
+                require_once __DIR__ . '/user_tag_helper.php';
+            }
+            if (function_exists('user_tag_sync_staff_role')) {
+                user_tag_sync_staff_role($conn, $targetId, flutter_staff_role_label($targetKey));
+            }
+        } catch (Throwable $tagErr) {
+            error_log('flutter_staff_assign_role tag sync error: ' . $tagErr->getMessage());
         }
         if ($actorId === $targetId) {
             flutter_staff_notify_self_assigned($conn, $targetId, $targetKey);
@@ -1697,6 +1717,16 @@ if (!function_exists('flutter_staff_remove_role')) {
             if (!$deleteUserRole($conn, $userRoleId)) {
                 return ['ok' => false, 'http' => 500, 'message' => 'Failed to remove role'];
             }
+            try {
+                if (!function_exists('user_tag_remove_staff_role') && is_file(__DIR__ . '/user_tag_helper.php')) {
+                    require_once __DIR__ . '/user_tag_helper.php';
+                }
+                if (function_exists('user_tag_remove_staff_role')) {
+                    user_tag_remove_staff_role($conn, $targetId, flutter_staff_role_label($targetRoleKey));
+                }
+            } catch (Throwable $tagErr) {
+                error_log('flutter_staff_remove_role tag sync error: ' . $tagErr->getMessage());
+            }
 
             return [
                 'ok' => true,
@@ -1759,6 +1789,16 @@ if (!function_exists('flutter_staff_remove_role')) {
         $pick = $candidates[0];
         if (!$deleteUserRole($conn, $pick['id'])) {
             return ['ok' => false, 'http' => 500, 'message' => 'Failed to remove role'];
+        }
+        try {
+            if (!function_exists('user_tag_remove_staff_role') && is_file(__DIR__ . '/user_tag_helper.php')) {
+                require_once __DIR__ . '/user_tag_helper.php';
+            }
+            if (function_exists('user_tag_remove_staff_role')) {
+                user_tag_remove_staff_role($conn, $targetId, flutter_staff_role_label($pick['staff_key']));
+            }
+        } catch (Throwable $tagErr) {
+            error_log('flutter_staff_remove_role tag sync error: ' . $tagErr->getMessage());
         }
 
         return [

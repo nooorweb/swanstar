@@ -154,6 +154,7 @@ if (!function_exists('user_tag_get_default_image')) {
             'top 1 agency owner' => 'uploads/user_tags/tag_Agency_1794989358_ef10b6.png',
             'top 2 agency owner' => 'uploads/user_tags/tag_Agency_1794989358_ef10b6.png',
             'assistant' => 'uploads/user_tags/tag_Assistant_1794989385_4e5c51.png',
+            'assistant manager' => 'uploads/user_tags/tag_Assistant_1794989385_4e5c51.png',
             'bd' => 'uploads/user_tags/tag_Bd_1794989407_1cb241.png',
             'bd admin' => 'uploads/user_tags/tag_Bd_1794989407_1cb241.png',
             'bd leader' => 'uploads/user_tags/tag_Bd_leader_1794989502_9089a8.png',
@@ -217,26 +218,52 @@ if (!function_exists('user_tag_get_default_image')) {
 
 if (!function_exists('user_tag_assign')) {
     /** Give a catalog tag once. Safe to call again. */
-    function user_tag_assign(mysqli $conn, int $userId, string $tagName): bool
+    function user_tag_assign(mysqli $conn, int $userId, string $tagName, string $fallbackImage = ''): bool
     {
         $userId = (int) $userId;
         $tagName = trim($tagName);
         if ($userId <= 0 || $tagName === '') {
             return false;
         }
-        user_tag_ensure_schema($conn);
-        $image = user_tag_get_default_image($conn, $tagName);
+        if (function_exists('user_tag_ensure_schema')) {
+            user_tag_ensure_schema($conn);
+        } elseif (function_exists('user_tag_ensure_image_column')) {
+            user_tag_ensure_image_column($conn);
+        }
+
+        $image = trim($fallbackImage);
+        if ($image === '' && function_exists('user_tag_resolve_image_for_role')) {
+            $image = user_tag_resolve_image_for_role($conn, $tagName);
+        } elseif ($image === '' && function_exists('user_tag_get_default_image')) {
+            $image = user_tag_get_default_image($conn, $tagName);
+        }
+
+        $matchNames = function_exists('user_tag_staff_role_match_names')
+            ? user_tag_staff_role_match_names($tagName)
+            : [strtolower($tagName)];
+        $placeholders = implode(',', array_fill(0, count($matchNames), '?'));
         $check = $conn->prepare(
-            'SELECT id FROM user_tags WHERE user_id = ? AND LOWER(TRIM(tag_name)) = LOWER(TRIM(?)) LIMIT 1'
+            "SELECT id, tag_image FROM user_tags WHERE user_id = ? AND LOWER(TRIM(tag_name)) IN ($placeholders) LIMIT 1"
         );
         if (!$check) {
             return false;
         }
-        $check->bind_param('is', $userId, $tagName);
+        $types = 'i' . str_repeat('s', count($matchNames));
+        $params = array_merge([$userId], $matchNames);
+        $check->bind_param($types, ...$params);
         $check->execute();
         $existing = $check->get_result()->fetch_assoc();
         $check->close();
         if ($existing) {
+            if ($image !== '' && trim((string) ($existing['tag_image'] ?? '')) === '') {
+                $upd = $conn->prepare('UPDATE user_tags SET tag_image = ? WHERE id = ? LIMIT 1');
+                if ($upd) {
+                    $eid = (int) $existing['id'];
+                    $upd->bind_param('si', $image, $eid);
+                    @$upd->execute();
+                    $upd->close();
+                }
+            }
             return true;
         }
         if ($image !== '') {
@@ -458,5 +485,184 @@ if (!function_exists('user_tag_files_by_name')) {
             ];
         }
         return $out;
+    }
+}
+
+
+if (!function_exists('user_tag_staff_role_tag_name')) {
+    function user_tag_staff_role_tag_name(string $roleName): ?string
+    {
+        $norm = strtolower(trim((string) preg_replace('/[_\-\s]+/', ' ', $roleName)));
+        $map = [
+            'super admin' => 'Super Admin',
+            'superadmin' => 'Super Admin',
+            'admin' => 'Admin',
+            'manager' => 'Manager',
+            'manger' => 'Manager',
+            'assistant manager' => 'Assistant Manager',
+            'assistantmanager' => 'Assistant Manager',
+            'bd' => 'BD',
+        ];
+        return $map[$norm] ?? null;
+    }
+}
+
+if (!function_exists('user_tag_staff_role_match_names')) {
+    /** @return list<string> */
+    function user_tag_staff_role_match_names(string $tagName): array
+    {
+        $norm = strtolower(trim((string) preg_replace('/[_\-\s]+/', ' ', $tagName)));
+        $map = [
+            'super admin' => ['super admin', 'super_admin', 'superadmin'],
+            'superadmin' => ['super admin', 'super_admin', 'superadmin'],
+            'admin' => ['admin'],
+            'manager' => ['manager', 'manger'],
+            'manger' => ['manager', 'manger'],
+            'assistant manager' => ['assistant manager', 'assistant_manager', 'assistantmanager', 'assistant'],
+            'assistantmanager' => ['assistant manager', 'assistant_manager', 'assistantmanager', 'assistant'],
+            'bd' => ['bd'],
+        ];
+        return $map[$norm] ?? [strtolower(trim($tagName))];
+    }
+}
+
+if (!function_exists('user_tag_resolve_image_for_role')) {
+    function user_tag_resolve_image_for_role(mysqli $conn, string $tagName, string $roleName = ''): string
+    {
+        if (function_exists('user_tag_get_default_image')) {
+            $img = user_tag_get_default_image($conn, $tagName);
+            if ($img !== '') {
+                return $img;
+            }
+            if (strtolower(trim($tagName)) === 'assistant manager') {
+                $img = user_tag_get_default_image($conn, 'Assistant');
+                if ($img !== '') {
+                    return $img;
+                }
+            }
+        }
+
+        $matchNames = user_tag_staff_role_match_names($tagName);
+        $placeholders = implode(',', array_fill(0, count($matchNames), '?'));
+        $types = str_repeat('s', count($matchNames));
+
+        $tbl = @$conn->query("SHOW TABLES LIKE 'tags'");
+        if ($tbl && $tbl->num_rows > 0) {
+            $st = $conn->prepare("SELECT tag_image FROM `tags` WHERE LOWER(TRIM(tag_name)) IN ($placeholders) AND tag_image IS NOT NULL AND tag_image != '' LIMIT 1");
+            if ($st) {
+                $st->bind_param($types, ...$matchNames);
+                $st->execute();
+                $row = $st->get_result()->fetch_assoc();
+                $st->close();
+                if ($row && !empty($row['tag_image'])) {
+                    return (string) $row['tag_image'];
+                }
+            }
+        }
+
+        $st2 = $conn->prepare("SELECT tag_image FROM `user_tags` WHERE LOWER(TRIM(tag_name)) IN ($placeholders) AND tag_image IS NOT NULL AND tag_image != '' ORDER BY id DESC LIMIT 1");
+        if ($st2) {
+            $st2->bind_param($types, ...$matchNames);
+            $st2->execute();
+            $row2 = $st2->get_result()->fetch_assoc();
+            $st2->close();
+            if ($row2 && !empty($row2['tag_image'])) {
+                return (string) $row2['tag_image'];
+            }
+        }
+
+        $roleLookup = trim($roleName !== '' ? $roleName : $tagName);
+        $tblRa = @$conn->query("SHOW TABLES LIKE 'role_assets'");
+        $tblR = @$conn->query("SHOW TABLES LIKE 'roles'");
+        if ($tblRa && $tblRa->num_rows > 0 && $tblR && $tblR->num_rows > 0 && $roleLookup !== '') {
+            $st3 = $conn->prepare("
+                SELECT ra.asset_url
+                FROM role_assets ra
+                INNER JOIN roles r ON r.id = ra.role_id
+                WHERE LOWER(TRIM(r.name)) = LOWER(TRIM(?))
+                  AND ra.asset_type IN ('png', 'tag')
+                  AND ra.asset_url IS NOT NULL AND ra.asset_url != ''
+                ORDER BY FIELD(ra.asset_type, 'png', 'tag')
+                LIMIT 1
+            ");
+            if ($st3) {
+                $st3->bind_param('s', $roleLookup);
+                $st3->execute();
+                $row3 = $st3->get_result()->fetch_assoc();
+                $st3->close();
+                if ($row3 && !empty($row3['asset_url'])) {
+                    return (string) $row3['asset_url'];
+                }
+            }
+        }
+
+        return '';
+    }
+}
+
+if (!function_exists('user_tag_remove')) {
+    function user_tag_remove(mysqli $conn, int $userId, string $tagName): bool
+    {
+        $userId = (int) $userId;
+        $tagName = trim($tagName);
+        if ($userId <= 0 || $tagName === '') {
+            return false;
+        }
+        $matchNames = user_tag_staff_role_match_names($tagName);
+        $placeholders = implode(',', array_fill(0, count($matchNames), '?'));
+        $stmt = $conn->prepare("DELETE FROM user_tags WHERE user_id = ? AND LOWER(TRIM(tag_name)) IN ($placeholders)");
+        if (!$stmt) {
+            return false;
+        }
+        $types = 'i' . str_repeat('s', count($matchNames));
+        $params = array_merge([$userId], $matchNames);
+        $stmt->bind_param($types, ...$params);
+        $ok = $stmt->execute();
+        $stmt->close();
+        return $ok;
+    }
+}
+
+if (!function_exists('user_tag_sync_staff_role')) {
+    function user_tag_sync_staff_role(mysqli $conn, int $userId, string $roleName): bool
+    {
+        $canonical = user_tag_staff_role_tag_name($roleName);
+        if ($canonical === null || $userId <= 0) {
+            return false;
+        }
+        $img = user_tag_resolve_image_for_role($conn, $canonical, $roleName);
+        return user_tag_assign($conn, $userId, $canonical, $img);
+    }
+}
+
+if (!function_exists('user_tag_remove_staff_role')) {
+    function user_tag_remove_staff_role(mysqli $conn, int $userId, string $roleName): bool
+    {
+        $canonical = user_tag_staff_role_tag_name($roleName);
+        if ($canonical === null || $userId <= 0) {
+            return false;
+        }
+        $tblUr = @$conn->query("SHOW TABLES LIKE 'user_roles'");
+        $tblR = @$conn->query("SHOW TABLES LIKE 'roles'");
+        if ($tblUr && $tblUr->num_rows > 0 && $tblR && $tblR->num_rows > 0) {
+            $chk = $conn->prepare('SELECT r.name FROM user_roles ur INNER JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ?');
+            if ($chk) {
+                $chk->bind_param('i', $userId);
+                $chk->execute();
+                $res = $chk->get_result();
+                $stillHas = false;
+                while ($row = $res->fetch_assoc()) {
+                    if (user_tag_staff_role_tag_name((string) ($row['name'] ?? '')) === $canonical) {
+                        $stillHas = true;
+                        break;
+                    }
+                }
+                $chk->close();
+                if ($stillHas) {
+                    return false;
+                }
+            }
+        }
+        return user_tag_remove($conn, $userId, $canonical);
     }
 }
