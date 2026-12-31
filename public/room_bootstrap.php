@@ -72,6 +72,9 @@ if ($room_id <= 0 || $user_id <= 0) {
     echo json_encode(['status' => 'error', 'message' => 'room_id and user_id are required']);
     exit;
 }
+if (function_exists('room_resolve_internal_id')) {
+    $room_id = room_resolve_internal_id($conn, $room_id);
+}
 
 // Same-country gate uses DB profile only — never backfill from spoofable ?country= first.
 $countryDeny = room_join_country_deny_payload($conn, $user_id, $room_id);
@@ -222,9 +225,9 @@ $meta = [
     'is_locked' => $isLocked ? 1 : 0,
     'is_private' => (int) ($room['is_private'] ?? 0),
     'requires_pin' => $isLocked ? 1 : 0,
-    'mic_count' => (int) ($seatsPayload['mic_count'] ?? $room['max_mic_seats'] ?? 20),
-    'seat_count' => (int) ($seatsPayload['total_seats'] ?? $room['max_mic_seats'] ?? 20),
-    'max_mic_seats' => (int) ($seatsPayload['mic_count'] ?? $room['max_mic_seats'] ?? 20),
+    'mic_count' => room_mic_normalize_count($seatsPayload['mic_count'] ?? $room['max_mic_seats'] ?? 0),
+    'seat_count' => room_mic_normalize_count($seatsPayload['total_seats'] ?? $room['max_mic_seats'] ?? 0),
+    'max_mic_seats' => room_mic_normalize_count($seatsPayload['mic_count'] ?? $room['max_mic_seats'] ?? 0),
 ];
 $meta = array_merge($meta, $levelFields);
 if (function_exists('room_effects_attach_to_payload')) {
@@ -268,8 +271,8 @@ $data = [
     'seats' => $seats,
     'seats_snapshot' => [
         'room_id' => $room_id,
-        'mic_count' => (int) ($seatsPayload['mic_count'] ?? 0),
-        'total_seats' => (int) ($seatsPayload['total_seats'] ?? 0),
+        'mic_count' => room_mic_normalize_count($seatsPayload['mic_count'] ?? 0),
+        'total_seats' => room_mic_normalize_count($seatsPayload['total_seats'] ?? 0),
         'occupied_seats' => (int) ($seatsPayload['occupied_seats'] ?? 0),
         'available_seats' => (int) ($seatsPayload['available_seats'] ?? 0),
         'seats' => $seats,

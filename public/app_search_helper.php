@@ -138,7 +138,7 @@ if (!function_exists('app_search_rooms')) {
         // Exact id/code always match; name search limited to active rooms.
         $sql = "
             SELECT r.id, r.room_code, r.name, r.room_name, r.topic, r.room_profile, r.creator_id,
-                   COALESCE(r.max_mic_seats, 20) AS mic_count,
+                   COALESCE(r.max_mic_seats, 10) AS mic_count,
                    u.name AS creator_name, u.country
             FROM rooms r
             LEFT JOIN users u ON r.creator_id = u.id
@@ -204,7 +204,7 @@ if (!function_exists('app_search_rooms')) {
                 $host = $_SERVER['HTTP_HOST'] ?? 'swanstarvoice.online';
                 $row['room_profile'] = 'https://' . $host . '/' . ltrim($row['room_profile'], '/');
             }
-            $row['mic_count'] = (int) ($row['mic_count'] ?? 20);
+            $row['mic_count'] = ((int) ($row['mic_count'] ?? 0) > 0) ? (int) $row['mic_count'] : 10;
             $row['total_seats'] = $row['mic_count'];
             if (function_exists('room_attach_country_fields')) {
                 $row = room_attach_country_fields($row);
@@ -310,8 +310,8 @@ if (!function_exists('app_format_room_search_item')) {
             'creator_name' => $room['creator_name'] ?? null,
             'creator_username' => $room['creator_username'] ?? null,
             'participant_count' => (int) ($room['participant_count'] ?? 0),
-            'mic_count' => (int) ($room['max_mic_seats'] ?? $room['mic_count'] ?? 20),
-            'total_seats' => (int) ($room['max_mic_seats'] ?? $room['mic_count'] ?? 20),
+            'mic_count' => ((int) ($room['max_mic_seats'] ?? $room['mic_count'] ?? 0) > 0) ? (int) ($room['max_mic_seats'] ?? $room['mic_count']) : 10,
+            'total_seats' => ((int) ($room['max_mic_seats'] ?? $room['mic_count'] ?? 0) > 0) ? (int) ($room['max_mic_seats'] ?? $room['mic_count']) : 10,
             'is_private' => (int) ($room['is_private'] ?? 0),
             'has_password' => !empty($room['password']),
             'status' => (string) ($room['status'] ?? 'open'),

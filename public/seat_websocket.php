@@ -4243,7 +4243,7 @@ class SeatWebSocket implements MessageComponentInterface
         if (isset($this->roomMicMaxCache[$roomId])) {
             return (int) $this->roomMicMaxCache[$roomId];
         }
-        $max = 20;
+        $max = 10;
         $this->checkDatabaseConnection();
         if ($this->db) {
             $stmt = $this->db->prepare('SELECT max_mic_seats FROM rooms WHERE id = ? LIMIT 1');
@@ -4257,7 +4257,7 @@ class SeatWebSocket implements MessageComponentInterface
                 }
             }
         }
-        $max = max(1, min(30, $max));
+        $max = max(1, min(30, $max > 0 ? $max : 10));
         $this->roomMicMaxCache[$roomId] = $max;
         return $max;
     }
@@ -5820,7 +5820,7 @@ class SeatWebSocket implements MessageComponentInterface
             return;
         }
 
-        $max = $this->roomMicMaxCache[$roomId] ?? 20;
+        $max = $this->roomMicMaxCache[$roomId] ?? 10;
         $seats = [];
         for ($i = 1; $i <= $max; $i++) {
             $seats[] = [

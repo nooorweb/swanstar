@@ -12,6 +12,7 @@ if (!defined('SKIP_SESSION')) {
 }
 include 'config.php';
 require_once __DIR__ . '/room_mic_seat_helpers.php';
+require_once __DIR__ . '/room_seat_switch_helper.php';
 require_once __DIR__ . '/user_exchange_helper.php';
 
 header('Content-Type: application/json');
@@ -43,6 +44,9 @@ if ($action === 'list_options') {
     $options = room_mic_get_options($conn);
     $current = null;
     if ($roomId > 0) {
+        if (function_exists('room_resolve_internal_id')) {
+            $roomId = room_resolve_internal_id($conn, $roomId);
+        }
         $current = room_mic_get_room_max_seats($conn, $roomId);
     }
     room_mic_json(200, [
@@ -61,13 +65,16 @@ $roomId = (int) ($req['room_id'] ?? 0);
 if ($roomId <= 0) {
     room_mic_json(400, ['status' => 'error', 'message' => 'Valid room_id is required']);
 }
+if (function_exists('room_resolve_internal_id')) {
+    $roomId = room_resolve_internal_id($conn, $roomId);
+}
 
 if ($action === 'get_room_mic') {
-    $max = room_mic_get_room_max_seats($conn, $roomId);
-    $cntStmt = $conn->prepare('SELECT COUNT(*) AS c FROM room_seats WHERE room_id = ?');
+    $max = room_mic_ensure_seat_rows($conn, $roomId);
+    $cntStmt = $conn->prepare('SELECT COUNT(*) AS c FROM room_seats WHERE room_id = ? AND seat_number BETWEEN 1 AND ?');
     $seatRows = 0;
     if ($cntStmt) {
-        $cntStmt->bind_param('i', $roomId);
+        $cntStmt->bind_param('ii', $roomId, $max);
         $cntStmt->execute();
         $seatRows = (int) ($cntStmt->get_result()->fetch_assoc()['c'] ?? 0);
         $cntStmt->close();
@@ -111,6 +118,15 @@ if ($action === 'switch_mic_count' || $action === 'confirm_mic_switch') {
     }
     $current = room_mic_get_room_max_seats($conn, $roomId);
     if ($micCount === $current) {
+        $hostSet = $conn->query("SHOW COLUMNS FROM rooms LIKE 'mic_count_host_set'");
+        if ($hostSet && $hostSet->num_rows > 0) {
+            $mark = $conn->prepare('UPDATE rooms SET mic_count_host_set = 1 WHERE id = ?');
+            if ($mark) {
+                $mark->bind_param('i', $roomId);
+                $mark->execute();
+                $mark->close();
+            }
+        }
         room_mic_json(200, [
             'status' => 'success',
             'message' => 'Mic count already set',
@@ -146,6 +162,15 @@ if ($action === 'switch_mic_count' || $action === 'confirm_mic_switch') {
         }
 
         $resize = room_mic_resize_seats($conn, $roomId, $micCount);
+        $hostSet = $conn->query("SHOW COLUMNS FROM rooms LIKE 'mic_count_host_set'");
+        if ($hostSet && $hostSet->num_rows > 0) {
+            $mark = $conn->prepare('UPDATE rooms SET mic_count_host_set = 1 WHERE id = ?');
+            if ($mark) {
+                $mark->bind_param('i', $roomId);
+                $mark->execute();
+                $mark->close();
+            }
+        }
 
         $conn->commit();
 

@@ -959,7 +959,7 @@ if (!function_exists('room_seat_fetch_room_payload')) {
                    COALESCE(u.name, u2.name) AS user_name,
                    COALESCE(u.profile_url, u2.profile_url) AS profile_url,
                    COALESCE(u.is_verified, u2.is_verified, 0) AS is_verified,
-                   COALESCE(r.max_mic_seats, 20) AS max_mic_seats
+                   COALESCE(r.max_mic_seats, 10) AS max_mic_seats
             FROM room_seats rs
             LEFT JOIN users u ON u.id = rs.user_id
             LEFT JOIN users u2 ON u.id IS NULL AND u2.unique_user_id = CAST(rs.user_id AS CHAR)
@@ -981,7 +981,7 @@ if (!function_exists('room_seat_fetch_room_payload')) {
                        COALESCE(u.name, u2.name) AS user_name,
                        COALESCE(u.profile_url, u2.profile_url) AS profile_url,
                        COALESCE(u.is_verified, u2.is_verified, 0) AS is_verified,
-                       COALESCE(r.max_mic_seats, 20) AS max_mic_seats
+                       COALESCE(r.max_mic_seats, 10) AS max_mic_seats
                 FROM room_seats rs
                 LEFT JOIN users u ON u.id = rs.user_id
                 LEFT JOIN users u2 ON u.id IS NULL AND u2.unique_user_id = CAST(rs.user_id AS CHAR)
@@ -993,27 +993,27 @@ if (!function_exists('room_seat_fetch_room_payload')) {
         $seats = [];
         $occupied = 0;
         $available = 0;
-        $maxSeats = 20;
+        if (!function_exists('room_mic_get_room_max_seats')) {
+            require_once __DIR__ . '/room_mic_seat_helpers.php';
+        }
+        $maxSeats = room_mic_get_room_max_seats($conn, $room_id);
+        if (function_exists('room_mic_ensure_seat_rows')) {
+            $maxSeats = room_mic_ensure_seat_rows($conn, $room_id);
+        }
         if ($stmt) {
             $stmt->bind_param('i', $room_id);
             $stmt->execute();
             $res = $stmt->get_result();
             $raw = [];
             while ($row = $res->fetch_assoc()) {
-                if (isset($row['max_mic_seats'])) {
-                    $maxSeats = (int) $row['max_mic_seats'];
-                }
                 unset($row['max_mic_seats']);
                 $raw[] = $row;
             }
             $stmt->close();
-            if (!function_exists('room_mic_max_count')) {
+            if (!function_exists('room_mic_normalize_count')) {
                 require_once __DIR__ . '/room_mic_seat_helpers.php';
             }
-            if ($maxSeats <= 0) {
-                $maxSeats = 20;
-            }
-            $maxSeats = min($maxSeats, room_mic_max_count());
+            $maxSeats = room_mic_normalize_count($maxSeats);
             if (!function_exists('mobile_absolutize_url')) {
                 @require_once __DIR__ . '/mobile_api_compat_helper.php';
             }
@@ -1066,6 +1066,42 @@ if (!function_exists('room_seat_fetch_room_payload')) {
                     $available++;
                 }
                 $seats[] = $row;
+            }
+        }
+        if (count($seats) !== $maxSeats) {
+            $bySeat = [];
+            foreach ($seats as $seatRow) {
+                $bySeat[(int) ($seatRow['seat_number'] ?? 0)] = $seatRow;
+            }
+            $seats = [];
+            $occupied = 0;
+            $available = 0;
+            for ($i = 1; $i <= $maxSeats; $i++) {
+                if (isset($bySeat[$i])) {
+                    $seats[] = $bySeat[$i];
+                    if (!empty($bySeat[$i]['is_occupied'])) {
+                        $occupied++;
+                    } else {
+                        $available++;
+                    }
+                    continue;
+                }
+                $empty = [
+                    'seat_number' => $i,
+                    'is_occupied' => 0,
+                    'is_reserved' => 0,
+                    'user_id' => null,
+                    'unique_user_id' => null,
+                    'receiving_value' => 0,
+                    'username' => null,
+                    'user_name' => null,
+                    'name' => null,
+                    'profile_url' => null,
+                    'is_verified' => 0,
+                ];
+                roomSeatAttachRoleFields($conn, $room_id, $empty, 0, false, $roleCtx);
+                $seats[] = $empty;
+                $available++;
             }
         }
         return [

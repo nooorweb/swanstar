@@ -209,23 +209,24 @@ try {
                 exit;
             }
             
-            // Create 20 seats
+            require_once __DIR__ . '/room_mic_seat_helpers.php';
+            $seatCount = room_mic_get_room_max_seats($conn, $room_id);
             $insert_seat = $conn->prepare("
                 INSERT INTO room_seats (room_id, seat_number, is_occupied, is_reserved) 
                 VALUES (?, ?, FALSE, FALSE)
             ");
             
-            for ($i = 1; $i <= 20; $i++) {
+            for ($i = 1; $i <= $seatCount; $i++) {
                 $insert_seat->bind_param("ii", $room_id, $i);
                 $insert_seat->execute();
             }
             
             echo json_encode([
                 "status" => "success",
-                "message" => "20 seats initialized for room",
+                "message" => $seatCount . " seats initialized for room",
                 "data" => [
                     "room_id" => $room_id,
-                    "seats_created" => 20
+                    "seats_created" => $seatCount
                 ]
             ]);
             break;

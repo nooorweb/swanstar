@@ -1270,7 +1270,7 @@ function generateUniqueRoomCode($conn) {
 
 function initializeRoomSeats($conn, $room_id) {
     $insert_seat = $conn->prepare("INSERT INTO room_seats (room_id, seat_number, is_occupied) VALUES (?, ?, FALSE)");
-    for ($i = 1; $i <= 20; $i++) {
+    for ($i = 1; $i <= 10; $i++) {
         $insert_seat->bind_param("ii", $room_id, $i);
         $insert_seat->execute();
     }

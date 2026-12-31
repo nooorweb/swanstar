@@ -82,7 +82,7 @@ All WebSockets are proxied over HTTPS/WSS through Nginx on `swanstarvoice.online
 
 | Endpoint | Method | Description |
 |---|---|---|
-| `create_room.php` | POST | Creates voice room with dynamic mic seats (`max_mic_seats`, default 20) and voice engine. |
+| `create_room.php` | POST | Creates voice room with dynamic mic seats (`max_mic_seats`, default 10) and voice engine. |
 | `room_bootstrap.php` | POST | Full snapshot of room, participants, mic seats, and user roles. |
 | `get_voice_token.php` | POST | Zego / LiveKit room voice tokens with country and moderation validation. |
 | `get_livekit_token.php` | POST | Swan Star LiveKit token generator (`wss://livekit.swanstarvoice.online`). |

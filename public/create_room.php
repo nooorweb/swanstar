@@ -9,6 +9,7 @@ try {
     require_once __DIR__ . '/room_country_helper.php';
     require_once __DIR__ . '/room_voice_engine_helper.php';
     require_once __DIR__ . '/room_profile_moderation_helper.php';
+    require_once __DIR__ . '/room_mic_seat_helpers.php';
     
     if (!isset($conn) || $conn->connect_error) {
         throw new Exception("Database connection failed: " . ($conn->connect_error ?? "Unknown error"));
@@ -501,6 +502,10 @@ try {
     $types .= "s";
     $values[] = $voice_engine;
 
+    $fields[] = "max_mic_seats";
+    $types .= "i";
+    $values[] = room_mic_default_count();
+
     $current_time = date('Y-m-d H:i:s');
     $fields[] = "created_at";
     $types .= "s";
@@ -648,6 +653,7 @@ function formatRoomData($room) {
 //     ];
 // }
 function createRoomSeats($conn, $room_id) {
+    $seatCount = function_exists('room_mic_default_count') ? room_mic_default_count() : 10;
     // First check if seats already exist
     $check = $conn->prepare("SELECT COUNT(*) as count FROM room_seats WHERE room_id = ?");
     if ($check) {
@@ -659,7 +665,7 @@ function createRoomSeats($conn, $room_id) {
         
         if ($row['count'] > 0) {
             return [
-                "total_seats" => 20,
+                "total_seats" => $seatCount,
                 "successful" => $row['count'],
                 "failed" => 0,
                 "failed_seat_numbers" => [],
@@ -671,7 +677,7 @@ function createRoomSeats($conn, $room_id) {
     $successful_seats = 0;
     $failed_seats = [];
     
-    for ($i = 1; $i <= 20; $i++) {
+    for ($i = 1; $i <= $seatCount; $i++) {
         $stmt = $conn->prepare("INSERT INTO room_seats (room_id, seat_number) VALUES (?, ?)");
         if ($stmt) {
             $stmt->bind_param("ii", $room_id, $i);
@@ -687,7 +693,7 @@ function createRoomSeats($conn, $room_id) {
     }
     
     return [
-        "total_seats" => 20,
+        "total_seats" => $seatCount,
         "successful" => $successful_seats,
         "failed" => count($failed_seats),
         "failed_seat_numbers" => $failed_seats

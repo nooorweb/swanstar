@@ -199,10 +199,15 @@ if ($insert->execute()) {
     require_once __DIR__ . '/user_room_presence_helper.php';
     user_room_presence_set($conn, $user_id, $room_id, true, false, null, true);
     $levelFields = rwl_room_display_fields($conn, $room_id);
+    require_once __DIR__ . '/room_mic_seat_helpers.php';
+    $micCount = room_mic_get_room_max_seats($conn, $room_id);
     $joinData = array_merge([
         "room_id" => $room_id,
         "user_id" => $user_id,
-        "joined_at" => date("Y-m-d H:i:s")
+        "joined_at" => date("Y-m-d H:i:s"),
+        "mic_count" => $micCount,
+        "seat_count" => $micCount,
+        "max_mic_seats" => $micCount
     ], $levelFields);
     if (function_exists('room_seat_attach_contract_ids')) {
         $joinData = room_seat_attach_contract_ids($joinData, $conn, $user_id);

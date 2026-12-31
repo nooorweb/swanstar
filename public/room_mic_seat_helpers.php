@@ -17,6 +17,25 @@ if (!function_exists('room_mic_max_count')) {
     }
 }
 
+if (!function_exists('room_mic_default_count')) {
+    function room_mic_default_count(): int
+    {
+        return 10;
+    }
+}
+
+if (!function_exists('room_mic_normalize_count')) {
+    /** Null/0/unset counts become the 10-seat default. Stored host choices stay as-is. */
+    function room_mic_normalize_count($value): int
+    {
+        $max = (int) $value;
+        if ($max <= 0) {
+            return room_mic_default_count();
+        }
+        return min($max, room_mic_max_count());
+    }
+}
+
 if (!function_exists('room_mic_ensure_schema')) {
     function room_mic_ensure_schema(mysqli $conn): void
 {
@@ -63,21 +82,17 @@ if (!function_exists('room_mic_get_room_max_seats')) {
     {
         room_mic_ensure_schema($conn);
         if ($room_id <= 0) {
-            return 20;
+            return room_mic_default_count();
         }
         $stmt = $conn->prepare('SELECT max_mic_seats FROM rooms WHERE id = ? LIMIT 1');
         if (!$stmt) {
-            return 20;
+            return room_mic_default_count();
         }
         $stmt->bind_param('i', $room_id);
         $stmt->execute();
         $row = $stmt->get_result()->fetch_assoc();
         $stmt->close();
-        $max = (int) ($row['max_mic_seats'] ?? 20);
-        if ($max <= 0) {
-            $max = 20;
-        }
-        return min($max, room_mic_max_count());
+        return room_mic_normalize_count($row['max_mic_seats'] ?? 0);
     }
 }
 
@@ -167,10 +182,69 @@ if (!function_exists('room_mic_resize_seats')) {
             $up->close();
         }
 
+        if (!function_exists('api_cache_room_seat_bust')) {
+            @require_once __DIR__ . '/api_cache_helper.php';
+        }
+        if (function_exists('api_cache_room_seat_bust')) {
+            api_cache_room_seat_bust($room_id);
+        }
+
         return [
             'mic_count' => $newCount,
             'vacated_seats' => $vacated,
         ];
+    }
+}
+
+if (!function_exists('room_mic_migrate_legacy_default_rooms')) {
+    /**
+     * One-shot: old default was 20 and switch_mic_count was never logged,
+     * so remaining 20-seat rooms are treated as unswitched defaults.
+     * Host choices of 15/30 stay. After this, a stored 20 is a host switch.
+     */
+    function room_mic_migrate_legacy_default_rooms(mysqli $conn): array
+    {
+        $migrated = [];
+        $hasHostSet = false;
+        $col = $conn->query("SHOW COLUMNS FROM rooms LIKE 'mic_count_host_set'");
+        if ($col && $col->num_rows > 0) {
+            $hasHostSet = true;
+        }
+        $sql = $hasHostSet
+            ? 'SELECT id, max_mic_seats, mic_count_host_set FROM rooms'
+            : 'SELECT id, max_mic_seats FROM rooms';
+        $res = $conn->query($sql);
+        if (!$res) {
+            return $migrated;
+        }
+        $default = room_mic_default_count();
+        while ($row = $res->fetch_assoc()) {
+            $roomId = (int) ($row['id'] ?? 0);
+            $stored = (int) ($row['max_mic_seats'] ?? 0);
+            $hostSet = $hasHostSet && (int) ($row['mic_count_host_set'] ?? 0) === 1;
+            if ($roomId <= 0) {
+                continue;
+            }
+            $needsDefault = (!$hostSet && ($stored <= 0 || $stored === 20));
+            if (!$needsDefault) {
+                $keep = $stored > 0 ? $stored : $default;
+                $extra = $conn->query('SELECT 1 FROM room_seats WHERE room_id = ' . $roomId . ' AND seat_number > ' . (int) $keep . ' LIMIT 1');
+                if (!$extra || $extra->num_rows === 0) {
+                    continue;
+                }
+            }
+            $target = $needsDefault ? $default : room_mic_normalize_count($stored);
+            $previous = $stored > 0 ? $stored : 20;
+            $resize = room_mic_resize_seats($conn, $roomId, $target);
+            room_mic_broadcast_switch($conn, $roomId, $target, $previous, $resize['vacated_seats']);
+            $migrated[] = [
+                'room_id' => $roomId,
+                'from' => $previous,
+                'to' => $target,
+                'vacated_seats' => $resize['vacated_seats'],
+            ];
+        }
+        return $migrated;
     }
 }
 
